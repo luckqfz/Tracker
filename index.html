@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>⚡ ProHub — Lucky Ferdiansyah</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#111118;--card:#18181f;--card2:#1e1e28;
+  --border:#2a2a38;--accent:#7c6aff;--accent2:#ff6a9e;--accent3:#6affd4;
+  --accent4:#ffd56a;--accent5:#6aaeff;--text:#f0f0ff;--text2:#9090b0;
+  --text3:#5a5a78;--green:#4ade80;--red:#f87171;--yellow:#fbbf24;
+  --radius:16px;--radius-sm:10px;--sidebar-w:228px;--bottom-h:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow-x:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+body::before{content:'';position:fixed;top:-200px;left:-200px;width:500px;height:500px;background:radial-gradient(circle,rgba(124,106,255,.07)0%,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;bottom:-150px;right:-150px;width:400px;height:400px;background:radial-gradient(circle,rgba(255,106,158,.05)0%,transparent 70%);pointer-events:none;z-index:0;}
+
+/* ─ SIDEBAR ─ */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px;z-index:200;gap:3px;transition:transform .3s;}
+.sidebar-logo{padding:10px 10px 6px;letter-spacing:-.5px;}
+.sidebar-logo .name{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--text);}
+.sidebar-logo .sub{color:var(--accent);font-weight:600;font-size:12px;display:block;margin-top:2px;}
+.sidebar-logo .owner{color:var(--text3);font-weight:400;font-size:11px;display:block;margin-top:1px;margin-bottom:14px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .18s;border:1px solid transparent;user-select:none;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:rgba(124,106,255,.15);color:var(--accent);border-color:rgba(124,106,255,.3);}
+.nav-item .icon{font-size:15px;width:20px;text-align:center;}
+.nav-bottom{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);}
+.save-indicator{display:flex;align-items:center;gap:6px;padding:7px 12px;font-size:11px;color:var(--text3);}
+.save-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.save-dot.saving{background:var(--accent4);animation:pulse .8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* ─ BOTTOM NAV — scrollable ─ */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-h);background:var(--surface);border-top:1px solid var(--border);z-index:200;align-items:center;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding:0 6px;gap:2px;scrollbar-width:none;}
+.bottom-nav::-webkit-scrollbar{display:none;}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--text3);font-size:9px;font-weight:600;transition:all .18s;flex:0 0 auto;min-width:52px;text-align:center;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;}
+.bnav-item.active{color:var(--accent);}
+.bnav-item .bicon{font-size:18px;line-height:1;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199;}
+.sidebar-overlay.open{display:block;}
+
+/* ─ MAIN ─ */
+.main{margin-left:var(--sidebar-w);padding:22px 26px;position:relative;z-index:1;}
+.view{display:none;}.view.active{display:block;}
+
+/* ─ TOPBAR ─ */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.topbar h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-.5px;}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.date-badge{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 13px;font-size:12px;color:var(--text2);}
+.menu-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text2);padding:7px 12px;font-size:16px;cursor:pointer;display:none;}
+
+/* ─ STATS ─ */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--accent);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.c1::before{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.stat-card.c2::before{background:linear-gradient(90deg,var(--accent3),var(--accent5));}
+.stat-card.c3::before{background:linear-gradient(90deg,var(--accent2),var(--accent4));}
+.stat-card.c4::before{background:linear-gradient(90deg,var(--accent4),var(--accent3));}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px;}
+.stat-value{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;}
+.stat-value.c1{color:var(--accent);}.stat-value.c2{color:var(--accent3);}.stat-value.c3{color:var(--accent2);}.stat-value.c4{color:var(--accent4);}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* ─ GRIDS ─ */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;min-width:0;}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px;min-width:0;}
+.grid-2 > *, .grid-3 > *{min-width:0;}
+.dash-charts-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+
+/* ─ CARD ─ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.card-title .badge{background:rgba(124,106,255,.15);color:var(--accent);padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;text-transform:none;letter-spacing:0;}
+
+/* ─ INPUTS ─ */
+.task-filters{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.filter-select,.search-input,.form-input,.inline-select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:8px 11px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:border-color .2s;-webkit-appearance:none;}
+.filter-select:focus,.search-input:focus,.form-input:focus,.inline-select:focus{outline:none;border-color:var(--accent);}
+.search-input{flex:1;min-width:150px;}.search-input::placeholder{color:var(--text3);}
+.inline-select{padding:4px 8px;font-size:11px;border-radius:8px;background:transparent;border:none;}
+.p-high .inline-select,.inline-select.p-high{color:#f87171;}
+.p-med .inline-select,.inline-select.p-med{color:#fbbf24;}
+.p-low .inline-select,.inline-select.p-low{color:#4ade80;}
+.s-done .inline-select,.inline-select.s-done{color:#4ade80;}
+.s-proc .inline-select,.inline-select.s-proc{color:var(--accent);}
+.s-wait .inline-select,.inline-select.s-wait{color:var(--text2);}
+.task-delete-btn{display:inline-flex;align-items:center;justify-content:center;}
+
+/* ─ TABLE ─ */
+.task-table{width:100%;border-collapse:collapse;}
+.task-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);}
+.task-table td{padding:9px 10px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;}
+.task-table tr:hover td{background:rgba(255,255,255,.02);}
+.task-table tr.done td{opacity:.5;}.task-table tr.done .task-name{text-decoration:line-through;}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
+/* ─ BADGES ─ */
+.priority-badge,.status-badge,.cat-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.p-high{background:rgba(248,113,113,.15);color:#f87171;}
+.p-med{background:rgba(251,191,36,.15);color:#fbbf24;}
+.p-low{background:rgba(74,222,128,.15);color:#4ade80;}
+.s-done{background:rgba(74,222,128,.15);color:#4ade80;}
+.s-proc{background:rgba(124,106,255,.15);color:var(--accent);}
+.s-wait{background:rgba(144,144,176,.1);color:var(--text2);}
+.cat-badge{background:rgba(106,174,255,.12);color:var(--accent5);}
+.task-checkbox{width:16px;height:16px;cursor:pointer;accent-color:var(--accent);flex-shrink:0;}
+
+/* ─ HABIT ─ */
+.habit-day-labels,.habit-row{display:grid;grid-template-columns:120px repeat(7,1fr) 50px;align-items:center;gap:5px;margin-bottom:6px;}
+.habit-day-label{font-size:10px;color:var(--text3);text-align:center;}
+.habit-name{font-size:12px;color:var(--text);}
+.habit-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:var(--card2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .18s;margin:auto;}
+.habit-dot:hover{border-color:var(--accent);transform:scale(1.1);}
+.habit-dot.checked{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(124,106,255,.4);}
+.habit-pct{font-size:11px;color:var(--accent3);font-weight:600;text-align:right;}
+
+/* ─ MOOD — scrollable row ─ */
+.mood-scroll-wrap{
+  overflow-x:auto;
+  overflow-y:visible;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:6px;
+  width:100%;
+  display:block;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(124,106,255,.4) rgba(255,255,255,.05);
+}
+.mood-scroll-wrap::-webkit-scrollbar{height:4px;}
+.mood-scroll-wrap::-webkit-scrollbar-thumb{background:rgba(124,106,255,.4);border-radius:2px;}
+.mood-scroll-wrap::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:2px;}
+/* mood-row: min-width:max-content agar overflow scroll bekerja di dalam wrapper */
+.mood-row{display:flex;gap:6px;margin-bottom:6px;min-width:max-content;}
+.mood-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 6px;text-align:center;transition:all .18s;min-width:64px;flex-shrink:0;}
+.mood-card .emoji{font-size:18px;display:block;margin-bottom:4px;}
+.mood-card .mday{font-size:9px;color:var(--text3);}
+.mood-card .mscore{font-size:13px;font-weight:700;color:var(--accent4);}
+.mood-card select{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:9px;border-radius:5px;cursor:pointer;margin-top:4px;padding:2px 2px;-webkit-appearance:none;}
+.mood-card select:focus{outline:none;}
+
+/* ─ PROGRESS ─ */
+.progress-bar-wrap{background:var(--card2);border-radius:20px;height:5px;overflow:hidden;margin-top:8px;}
+.progress-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .8s ease;}
+
+/* ─ CHARTS ─ */
+.chart-wrap{position:relative;height:190px;width:100%;}
+.chart-wrap-tall{position:relative;height:230px;width:100%;}
+
+/* ════════════════════════════════════════
+   FIX: HORIZONTAL SCROLL WRAPPER
+   Bekerja di desktop DAN mobile.
+   - overflow-x:auto  → tampilkan scrollbar jika konten > lebar container
+   - overflow-y:visible → jangan clip konten secara vertikal
+   Scrollbar selalu terlihat tipis di bawah konten.
+════════════════════════════════════════ */
+.hscroll-wrap{
+  overflow-x:auto;
+  overflow-y:visible;
+  -webkit-overflow-scrolling:touch;
+  /* padding bawah agar scrollbar tidak menindih konten */
+  padding-bottom:10px;
+  margin-bottom:4px;
+  /* scrollbar selalu visible (tidak hidden) supaya user tahu bisa di-scroll */
+  scrollbar-width:thin;
+  scrollbar-color:rgba(124,106,255,.5) rgba(255,255,255,.05);
+}
+.hscroll-wrap::-webkit-scrollbar{
+  height:5px;
+}
+.hscroll-wrap::-webkit-scrollbar-thumb{
+  background:rgba(124,106,255,.5);
+  border-radius:3px;
+}
+.hscroll-wrap::-webkit-scrollbar-track{
+  background:rgba(255,255,255,.05);
+  border-radius:3px;
+}
+
+/* ─ HTML BAR CHART (konsistensi habit) ─ */
+.html-bar-chart{
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  height:190px;
+  /* min-width lebih kecil agar desktop tidak terpotong (9 habits * ~58px = ~522px),
+     tapi tetap overflow ke scroll saat layar kecil */
+  min-width:520px;
+  padding:0 4px;
+}
+.html-bar-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  flex:1;
+  min-width:48px;
+}
+.html-bar-label{font-size:10px;color:var(--text2);text-align:center;white-space:nowrap;line-height:1.3;}
+.html-bar-pct{font-size:10px;font-weight:700;color:var(--text);text-align:center;}
+.html-bar-track{
+  width:100%;
+  background:var(--card2);
+  border-radius:6px 6px 0 0;
+  position:relative;
+  height:140px;
+  display:flex;
+  align-items:flex-end;
+}
+.html-bar-fill{
+  width:100%;
+  border-radius:6px 6px 0 0;
+  transition:height .5s ease;
+  min-height:3px;
+}
+
+/* ─ MOOD BAR CHART (scrollable) ─ */
+.mood-bar-inner{
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  /* Tidak ada height fixed — tinggi ditentukan oleh bar di dalam (72px track + label) */
+  min-width:300px;
+  padding:0 4px 4px;
+}
+
+/* old chart-scroll-wrap kept for other uses */
+.chart-scroll-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;}
+.chart-scroll-wrap::-webkit-scrollbar{height:4px;}
+.chart-scroll-wrap::-webkit-scrollbar-thumb{background:rgba(124,106,255,.4);border-radius:2px;}
+.chart-scroll-inner{height:230px;position:relative;}
+.chart-scroll-inner-sm{height:190px;position:relative;}
+
+/* ─ FORMS ─ */
+.add-form{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:18px;display:none;}
+.add-form.open{display:block;}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;}
+.form-input{width:100%;}
+
+/* ─ BUTTONS ─ */
+.btn{padding:9px 17px;border-radius:var(--radius-sm);border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:#9580ff;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm{padding:7px 14px;font-size:12px;}
+.btn-danger{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.25);}.btn-danger:hover{background:rgba(248,113,113,.22);}
+.btn-icon{padding:4px 8px;font-size:11px;}
+
+/* ─ GOALS ─ */
+.goal-item{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.goal-item:last-child{border-bottom:none;}
+.goal-checkbox{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin-top:2px;}
+.goal-text.done{text-decoration:line-through;color:var(--text3);}
+.goal-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:5px;}
+
+/* ─ FINANCE ─ */
+.finance-row{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);gap:6px;}
+.finance-row:last-child{border-bottom:none;}
+.fin-type-in{color:var(--green);font-weight:600;font-size:11px;}.fin-type-out{color:var(--red);font-weight:600;font-size:11px;}
+.fin-amount-in{color:var(--green);font-weight:700;white-space:nowrap;}.fin-amount-out{color:var(--red);font-weight:700;white-space:nowrap;}
+.fin-cat{padding:2px 7px;border-radius:20px;font-size:10px;background:rgba(255,255,255,.06);color:var(--text2);white-space:nowrap;}
+
+/* ─ PROJECT ─ */
+.project-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;transition:border-color .2s;}
+.project-card:hover{border-color:var(--accent);}
+.project-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.project-name{font-weight:600;font-size:14px;}.project-pct{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent);}
+.project-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px;}
+.project-subtasks{font-size:11px;color:var(--text3);margin-top:5px;}
+
+/* ─ TIME ─ */
+.time-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.time-row:last-child{border-bottom:none;}
+.time-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.time-dur{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--accent4);min-width:34px;}
+
+/* ─ TABS ─ */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.tab{padding:7px 15px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .18s;}
+.tab:hover{border-color:var(--accent);color:var(--accent);}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ─ TOAST ─ */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--card);border:1px solid var(--accent);border-radius:var(--radius-sm);padding:10px 20px;font-size:13px;color:var(--text);z-index:9999;opacity:0;transition:all .3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* ─ MISC ─ */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);font-size:13px;}
+.empty-state .big{font-size:32px;margin-bottom:8px;}
+::-webkit-scrollbar{width:3px;height:3px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.anim{animation:fadeUp .35s ease both;}.d1{animation-delay:.05s;}.d2{animation-delay:.1s;}.d3{animation-delay:.15s;}.d4{animation-delay:.2s;}
+
+/* ════ RESPONSIVE ════ */
+@media(max-width:768px){
+  .kanban-wrap{grid-template-columns:1fr;gap:10px;}
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:14px 12px;padding-bottom:calc(var(--bottom-h) + 14px);}
+  .bottom-nav{display:flex;}
+  .menu-btn{display:block;}
+  .stats-row{grid-template-columns:1fr 1fr;gap:10px;}
+  .grid-2,.grid-3,.dash-charts-row{grid-template-columns:1fr;}
+  .topbar h1{font-size:20px;}
+  .date-badge{display:none;}
+  .form-row{grid-template-columns:1fr 1fr;}
+  .habit-day-labels,.habit-row{grid-template-columns:88px repeat(7,1fr) 40px;}
+  .habit-dot{width:26px;height:26px;}
+  .toast{bottom:calc(var(--bottom-h) + 12px);}
+  .stat-value{font-size:22px;}
+  .task-table th:nth-child(6),.task-table td:nth-child(6),
+  .task-table th:nth-child(7),.task-table td:nth-child(7),
+  .task-table th:nth-child(8),.task-table td:nth-child(8){display:none;}
+  .chart-wrap{height:200px;}
+  .chart-wrap-tall{height:200px;}
+}
+@media(max-width:600px){
+  .kanban-wrap{grid-template-columns:1fr;gap:8px;}
+  .qc-panel{padding:16px 16px 28px;}
+}
+@media(max-width:420px){
+  .form-row{grid-template-columns:1fr;}
+  .habit-day-labels,.habit-row{grid-template-columns:76px repeat(7,1fr) 36px;}
+  .stats-row{grid-template-columns:1fr 1fr;gap:8px;}
+  .stat-card{padding:14px;}
+  .stat-value{font-size:20px;}
+  .chart-wrap{height:180px;}
+}
+
+/* ════ KANBAN BOARD ════ */
+.kanban-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.kanban-col{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-height:300px;transition:border-color .2s;}
+.kanban-col.drag-over{border-color:var(--accent);background:rgba(124,106,255,.06);}
+.kanban-col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.kanban-col-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
+.kanban-col-count{background:rgba(255,255,255,.08);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:600;color:var(--text3);}
+.kanban-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;margin-bottom:8px;cursor:grab;transition:all .18s;position:relative;user-select:none;}
+.kanban-card:active{cursor:grabbing;}
+.kanban-card:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 16px rgba(124,106,255,.15);}
+.kanban-card.dragging{opacity:.4;transform:rotate(2deg);}
+.kanban-card-name{font-size:13px;font-weight:500;margin-bottom:6px;line-height:1.4;}
+.kanban-card-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.kanban-card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}
+.kanban-drop-zone{min-height:60px;border:2px dashed transparent;border-radius:var(--radius-sm);transition:all .2s;padding:8px;}
+.kanban-drop-zone.active{border-color:rgba(124,106,255,.4);background:rgba(124,106,255,.04);}
+/* Kanban col accent lines */
+.kanban-col.k-belum .kanban-col-title{color:var(--text2);}
+.kanban-col.k-proses .kanban-col-title{color:var(--accent);}
+.kanban-col.k-selesai .kanban-col-title{color:var(--green);}
+.kanban-col.k-belum{border-top:2px solid var(--border);}
+.kanban-col.k-proses{border-top:2px solid var(--accent);}
+.kanban-col.k-selesai{border-top:2px solid var(--green);}
+
+/* ════ QUICK CAPTURE ════ */
+.qc-fab{
+  position:fixed;bottom:calc(var(--bottom-h) + 16px);right:20px;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;color:#fff;font-size:24px;font-weight:300;
+  cursor:pointer;z-index:300;
+  box-shadow:0 4px 20px rgba(124,106,255,.5);
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+  line-height:1;
+}
+.qc-fab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(124,106,255,.6);}
+.qc-fab.open{transform:rotate(45deg);}
+/* On desktop: above bottom nav area */
+@media(min-width:769px){
+  .qc-fab{bottom:24px;}
+}
+.qc-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:299;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.qc-overlay.open{opacity:1;pointer-events:all;}
+.qc-panel{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--surface);border-top:1px solid var(--border);
+  border-radius:20px 20px 0 0;
+  padding:20px 20px 32px;
+  z-index:300;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  max-height:90vh;overflow-y:auto;
+}
+.qc-panel.open{transform:translateY(0);}
+@media(min-width:769px){
+  .qc-panel{
+    left:auto;right:24px;bottom:84px;
+    width:360px;border-radius:var(--radius);
+    border:1px solid var(--border);
+    transform:translateY(20px) scale(.95);opacity:0;
+    transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .qc-panel.open{transform:translateY(0) scale(1);opacity:1;}
+}
+.qc-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.qc-type-row{display:flex;gap:7px;margin-bottom:14px;}
+.qc-type-btn{flex:1;padding:9px 6px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card2);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;text-align:center;}
+.qc-type-btn.active{background:rgba(124,106,255,.15);border-color:var(--accent);color:var(--accent);}
+.qc-fields{display:flex;flex-direction:column;gap:8px;}
+.qc-field{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;font-family:'DM Sans',sans-serif;width:100%;}
+.qc-field:focus{outline:none;border-color:var(--accent);}
+.qc-field::placeholder{color:var(--text3);}
+
+/* ════ TAGS ════ */
+.tag-badge{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;
+  background:rgba(255,213,106,.12);color:var(--accent4);
+  cursor:default;white-space:nowrap;
+}
+.tag-badge .tag-x{cursor:pointer;opacity:.6;font-size:9px;margin-left:2px;}
+.tag-badge .tag-x:hover{opacity:1;}
+.tag-input-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;min-height:38px;}
+.tag-input-wrap input{background:transparent;border:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;min-width:80px;flex:1;}
+.tag-input-wrap input::placeholder{color:var(--text3);}
+.tag-input-wrap:focus-within{border-color:var(--accent);}
+/* Tag filter chips */
+.tag-filter-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.tag-filter-chip{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;}
+.tag-filter-chip:hover{border-color:var(--accent4);color:var(--accent4);}
+.tag-filter-chip.active{background:rgba(255,213,106,.15);border-color:var(--accent4);color:var(--accent4);}
+
+/* Task view toggle (Table / Kanban) */
+.view-toggle{display:flex;gap:4px;background:var(--card2);border-radius:var(--radius-sm);padding:3px;}
+.view-toggle-btn{padding:5px 12px;border-radius:7px;border:none;background:transparent;color:var(--text3);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.view-toggle-btn.active{background:var(--accent);color:#fff;}
+
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="name">⚡ ProHub</div>
+    <span class="sub">Personal Productivity</span>
+    <span class="owner">👤 Lucky Ferdiansyah</span>
+  </div>
+  <div class="nav-item active" onclick="showView('dashboard');closeSidebar()"><span class="icon">🏠</span> Dashboard</div>
+  <div class="nav-item" onclick="showView('tasks');closeSidebar()"><span class="icon">📋</span> Task Harian</div>
+  <div class="nav-item" onclick="showView('goals');closeSidebar()"><span class="icon">🎯</span> Goals</div>
+  <div class="nav-item" onclick="showView('habits');closeSidebar()"><span class="icon">🌿</span> Habit Tracker</div>
+  <div class="nav-item" onclick="showView('time');closeSidebar()"><span class="icon">⏱️</span> Time Tracking</div>
+  <div class="nav-item" onclick="showView('projects');closeSidebar()"><span class="icon">📁</span> Projects</div>
+  <div class="nav-item" onclick="showView('finance');closeSidebar()"><span class="icon">💰</span> Finance</div>
+  <div class="nav-bottom">
+    <div class="save-indicator"><div class="save-dot" id="saveDot"></div><span id="saveLabel">Data tersimpan</span></div>
+    <div style="display:flex;gap:6px;padding:4px 12px 8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()" style="flex:1;font-size:11px">⬇ Export</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()" style="flex:1;font-size:11px">⬆ Import</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<div class="bottom-nav" id="bottomNav">
+  <div class="bnav-item active" id="bn-dashboard" onclick="showView('dashboard')"><span class="bicon">🏠</span>Home</div>
+  <div class="bnav-item" id="bn-tasks" onclick="showView('tasks')"><span class="bicon">📋</span>Tasks</div>
+  <div class="bnav-item" id="bn-goals" onclick="showView('goals')"><span class="bicon">🎯</span>Goals</div>
+  <div class="bnav-item" id="bn-habits" onclick="showView('habits')"><span class="bicon">🌿</span>Habit</div>
+  <div class="bnav-item" id="bn-time" onclick="showView('time')"><span class="bicon">⏱️</span>Time</div>
+  <div class="bnav-item" id="bn-projects" onclick="showView('projects')"><span class="bicon">📁</span>Project</div>
+  <div class="bnav-item" id="bn-finance" onclick="showView('finance')"><span class="bicon">💰</span>Finance</div>
+  <div class="bnav-item" onclick="exportData()"><span class="bicon">⬇️</span>Export</div>
+  <div class="bnav-item" onclick="document.getElementById('importFile').click()"><span class="bicon">⬆️</span>Import</div>
+</div>
+
+<div class="main">
+
+<!-- ══════ DASHBOARD ══════ -->
+<div id="view-dashboard" class="view active">
+  <div class="topbar anim">
+    <div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Selamat datang,</div>
+      <h1>👋 Lucky Ferdiansyah</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="date-badge" id="todayDate"></div>
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card c1 anim d1"><div class="stat-label">📋 Task Selesai</div><div class="stat-value c1" id="dash-tasks-done">0</div><div class="stat-sub">dari <span id="dash-tasks-total">0</span> task</div><div class="progress-bar-wrap"><div class="progress-bar-fill" id="dash-task-bar" style="width:0%"></div></div></div>
+    <div class="stat-card c2 anim d2"><div class="stat-label">🎯 Goals Tercapai</div><div class="stat-value c2" id="dash-goals-done">0</div><div class="stat-sub">dari <span id="dash-goals-total">0</span> goals</div><div class="progress-bar-wrap"><div class="progress-bar-fill" id="dash-goal-bar" style="width:0%;background:linear-gradient(90deg,#6affd4,#6aaeff)"></div></div></div>
+    <div class="stat-card c3 anim d3"><div class="stat-label">⏱️ Total Jam</div><div class="stat-value c3" id="dash-hours">0</div><div class="stat-sub">jam produktif</div></div>
+    <div class="stat-card c4 anim d4"><div class="stat-label">💙 Saldo</div><div class="stat-value c4" style="font-size:18px" id="dash-saldo">Rp 0</div><div class="stat-sub" id="dash-pemasukan">In: Rp 0</div></div>
+  </div>
+  <div class="dash-charts-row anim d2">
+    <div class="card"><div class="card-title">📊 Task per Kategori <span class="badge">Live</span></div><div class="chart-wrap" style="height:220px"><canvas id="chartTaskCat"></canvas></div></div>
+    <div class="card"><div class="card-title">⏱️ Distribusi Waktu</div><div class="chart-wrap" style="height:220px"><canvas id="chartTimePie"></canvas></div></div>
+  </div>
+  <div class="card anim d3" style="margin-bottom:18px">
+    <div class="card-title">🌿 Habit Minggu Ini <span class="badge">Tap untuk check</span></div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+      <div class="habit-day-labels" style="min-width:420px"><div></div><div class="habit-day-label">Sen</div><div class="habit-day-label">Sel</div><div class="habit-day-label">Rab</div><div class="habit-day-label">Kam</div><div class="habit-day-label">Jum</div><div class="habit-day-label">Sab</div><div class="habit-day-label">Min</div><div class="habit-day-label">%</div></div>
+      <div id="dashHabits" style="min-width:420px"></div>
+    </div>
+  </div>
+  <div class="card anim d3" style="margin-bottom:18px">
+    <div class="card-title">😊 Mood Minggu <span class="badge">Geser → pilih mood</span></div>
+    <div class="mood-scroll-wrap">
+      <div class="mood-row" id="dashMoodRow"></div>
+    </div>
+    <div class="chart-wrap" style="height:150px"><canvas id="chartMood"></canvas></div>
+  </div>
+  <div class="card anim d4"><div class="card-title">💰 Keuangan</div><div class="chart-wrap"><canvas id="chartFinance"></canvas></div></div>
+</div>
+
+<!-- ══════ TASKS ══════ -->
+<div id="view-tasks" class="view">
+  <div class="topbar">
+    <h1>📋 Task Harian</h1>
+    <div class="topbar-right">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <div class="view-toggle">
+        <button class="view-toggle-btn active" id="btnTableView" onclick="switchTaskView('table')">☰ Tabel</button>
+        <button class="view-toggle-btn" id="btnKanbanView" onclick="switchTaskView('kanban')">⬛ Kanban</button>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="toggleAddTask()">+ Tambah Task</button>
+    </div>
+  </div>
+  <div class="add-form" id="addTaskForm">
+    <div class="form-row">
+      <input class="form-input" id="newTaskName" placeholder="Nama task...">
+      <select class="form-input" id="newTaskCat"><option value="">— Kategori —</option><option>Pekerjaan</option><option>Kesehatan</option><option>Self-dev</option><option>Personal</option><option>Lainnya</option></select>
+      <select class="form-input" id="newTaskPri"><option value="🟡 Sedang">🟡 Sedang</option><option value="🔴 Tinggi">🔴 Tinggi</option><option value="🟢 Rendah">🟢 Rendah</option></select>
+      <input class="form-input" id="newTaskDeadline" type="date">
+      <input class="form-input" id="newTaskHours" type="number" placeholder="Durasi (jam)" min="0" step="0.5">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:5px">🏷️ Tags (Enter untuk tambah)</label>
+      <div class="tag-input-wrap" id="tagInputWrap">
+        <input id="newTaskTagInput" placeholder="Ketik tag lalu Enter..." onkeydown="handleTagInput(event,'newTask')">
+      </div>
+      <div id="newTaskTagList" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="addTask()">💾 Simpan</button><button class="btn btn-ghost btn-sm" onclick="toggleAddTask()">Batal</button></div>
+  </div>
+  <div class="card">
+    <div class="task-filters">
+      <input class="search-input" id="taskSearch" placeholder="🔍 Cari task..." oninput="renderTasks()">
+      <select class="filter-select" id="filterStatus" onchange="renderTasks()">
+        <option value="">Semua Status</option>
+        <option value="✅ Sudah">✅ Sudah</option>
+        <option value="🔄 Proses">🔄 Proses</option>
+        <option value="⏳ Belum">⏳ Belum</option>
+      </select>
+      <select class="filter-select" id="filterPriority" onchange="renderTasks()">
+        <option value="">Semua Prioritas</option>
+        <option value="🔴 Tinggi">🔴 Tinggi</option>
+        <option value="🟡 Sedang">🟡 Sedang</option>
+        <option value="🟢 Rendah">🟢 Rendah</option>
+      </select>
+      <select class="filter-select" id="filterCat" onchange="renderTasks()">
+        <option value="">Semua Kat.</option>
+        <option>Pekerjaan</option><option>Kesehatan</option><option>Self-dev</option><option>Personal</option><option>Lainnya</option>
+      </select>
+      <select class="filter-select" id="sortTask" onchange="renderTasks()">
+        <option value="">Default</option>
+        <option value="priority">Prioritas ↑</option>
+        <option value="deadline">Deadline ↑</option>
+        <option value="status">Status</option>
+      </select>
+    </div>
+    <div class="tag-filter-row" id="tagFilterRow"></div>
+    <div id="taskTableView">
+    <div class="table-wrap">
+      <table class="task-table">
+        <thead><tr><th style="width:26px">✓</th><th>Task</th><th>Prioritas</th><th>Status</th><th style="width:36px"></th><th>Kat.</th><th>Deadline</th><th>Jam</th></tr></thead>
+        <tbody id="taskTableBody"></tbody>
+      </table>
+    </div>
+    </div><!-- end taskTableView -->
+    <!-- KANBAN BOARD -->
+    <div id="taskKanbanView" style="display:none">
+      <div class="kanban-wrap" id="kanbanBoard"></div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card"><div class="card-title">📊 Task per Kategori</div><div class="chart-wrap"><canvas id="chartTaskCat2"></canvas></div></div>
+    <div class="card"><div class="card-title">🎯 Status Overview</div><div class="chart-wrap"><canvas id="chartTaskProgress"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════ GOALS ══════ -->
+<div id="view-goals" class="view">
+  <div class="topbar">
+    <h1>🎯 Goals</h1>
+    <div class="topbar-right">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <div class="tabs">
+        <button class="tab active" onclick="switchGoalTab('weekly',this)">Mingguan</button>
+        <button class="tab" onclick="switchGoalTab('monthly',this)">Bulanan</button>
+      </div>
+    </div>
+  </div>
+  <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card c1"><div class="stat-label">Total Goals</div><div class="stat-value c1" id="goalTotal">0</div></div>
+    <div class="stat-card c2"><div class="stat-label">✅ Tercapai</div><div class="stat-value c2" id="goalDone">0</div></div>
+    <div class="stat-card c3"><div class="stat-label">📊 Progress</div><div class="stat-value c3" id="goalPct">0%</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" id="goalTabTitle">📅 Goals Mingguan</div>
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:12px" onclick="toggleAddGoal()">+ Tambah Goal</button>
+      <div class="add-form" id="addGoalForm" style="margin-bottom:12px">
+        <div class="form-row">
+          <input class="form-input" id="newGoalName" placeholder="Nama goal...">
+          <select class="form-input" id="newGoalCat"><option>Pekerjaan</option><option>Kesehatan</option><option>Self-dev</option><option>Keuangan</option><option>Personal</option></select>
+          <input class="form-input" id="newGoalTarget" placeholder="Target (opsional)">
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="addGoal()">💾 Simpan</button><button class="btn btn-ghost btn-sm" onclick="toggleAddGoal()">Batal</button></div>
+      </div>
+      <div id="goalList"></div>
+    </div>
+    <div class="card"><div class="card-title">📊 Goals per Kategori</div><div class="chart-wrap-tall"><canvas id="chartGoalCat"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">🏆 Progress All Goals</div><div class="chart-wrap"><canvas id="chartGoalProgress"></canvas></div></div>
+</div>
+
+<!-- ══════ HABITS ══════ -->
+<div id="view-habits" class="view">
+  <div class="topbar">
+    <h1>🌿 Habit Tracker</h1>
+    <div class="topbar-right">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <select class="filter-select" id="habitWeekFilter" onchange="renderHabits()"><option value="0">Minggu Ini</option><option value="1">Minggu 1</option><option value="2">Minggu 2</option><option value="3">Minggu 3</option><option value="4">Minggu 4</option></select>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title">✅ Check Habit Harian <span class="badge">Tap lingkaran untuk centang</span></div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <div class="habit-day-labels" style="min-width:500px"><div></div><div class="habit-day-label">Senin</div><div class="habit-day-label">Selasa</div><div class="habit-day-label">Rabu</div><div class="habit-day-label">Kamis</div><div class="habit-day-label">Jumat</div><div class="habit-day-label">Sabtu</div><div class="habit-day-label">Minggu</div><div class="habit-day-label">%</div></div>
+      <div id="habitMain" style="min-width:500px"></div>
+    </div>
+  </div>
+
+  <!-- FIX: grid-2 dengan overflow visible agar chart tidak terpotong -->
+  <div class="grid-2">
+    <!-- Card Konsistensi Habit -->
+    <div class="card" style="min-width:0;overflow:hidden;">
+      <div class="card-title">📊 Konsistensi Habit</div>
+      <!-- hscroll-wrap: overflow-x:auto, konten bar chart pakai min-width -->
+      <div class="hscroll-wrap">
+        <div id="habitBarChart"></div>
+      </div>
+    </div>
+
+    <!-- Card Mood Harian -->
+    <div class="card" style="min-width:0;overflow:hidden;">
+      <div class="card-title">😊 Mood Harian <span class="badge">Pilih mood tiap hari</span></div>
+      <!-- mood cards: overflow-x:auto, konten tidak boleh keluar card -->
+      <div class="mood-scroll-wrap">
+        <div class="mood-row" id="moodCards"></div>
+      </div>
+      <!-- mood bar chart: overflow-x:auto -->
+      <div class="hscroll-wrap" id="moodLineChartWrap">
+        <div id="moodLineChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-title">📅 Rekap Mingguan</div><div class="chart-wrap"><canvas id="chartHabitWeekly"></canvas></div></div>
+</div>
+
+<!-- ══════ TIME ══════ -->
+<div id="view-time" class="view">
+  <div class="topbar">
+    <h1>⏱️ Time Tracking</h1>
+    <div class="topbar-right"><button class="menu-btn" onclick="openSidebar()">☰</button><button class="btn btn-primary btn-sm" onclick="toggleAddTime()">+ Log Waktu</button></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card c1"><div class="stat-label">⏱️ Total Jam</div><div class="stat-value c1" id="timeTotal">0</div></div>
+    <div class="stat-card c2"><div class="stat-label">📌 Sesi</div><div class="stat-value c2" id="timeSessions">0</div></div>
+    <div class="stat-card c3"><div class="stat-label">🏆 Terlama</div><div class="stat-value c3" id="timeLongest">0</div><div class="stat-sub">jam</div></div>
+    <div class="stat-card c4"><div class="stat-label">🎯 Fokus Rate</div><div class="stat-value c4" id="timeFocus">0%</div></div>
+  </div>
+  <div class="add-form" id="addTimeForm">
+    <div class="form-row">
+      <input class="form-input" id="newTimeAct" placeholder="Nama aktivitas...">
+      <select class="form-input" id="newTimeCat"><option>Fokus</option><option>Admin</option><option>Kesehatan</option><option>Self-dev</option><option>Personal</option></select>
+      <input class="form-input" id="newTimeStart" type="time" value="08:00">
+      <input class="form-input" id="newTimeEnd" type="time" value="09:00">
+      <input class="form-input" id="newTimeNote" placeholder="Catatan (opsional)">
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="addTimeLog()">💾 Simpan</button><button class="btn btn-ghost btn-sm" onclick="toggleAddTime()">Batal</button></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📋 Log Aktivitas <span class="badge" id="timeCount">0 sesi</span></div>
+      <select class="filter-select" id="filterTimeCat" onchange="renderTimeLogs()" style="margin-bottom:10px;width:auto">
+        <option value="">Semua Kategori</option><option>Fokus</option><option>Admin</option><option>Kesehatan</option><option>Self-dev</option><option>Personal</option>
+      </select>
+      <div id="timeLogList"></div>
+    </div>
+    <div class="card"><div class="card-title">🥧 Distribusi Kategori</div><div class="chart-wrap-tall"><canvas id="chartTimeCat"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">📈 Timeline Aktivitas</div><div class="chart-wrap"><canvas id="chartTimeline"></canvas></div></div>
+</div>
+
+<!-- ══════ PROJECTS ══════ -->
+<div id="view-projects" class="view">
+  <div class="topbar">
+    <h1>📁 Projects</h1>
+    <div class="topbar-right">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <select class="filter-select" id="filterProjectStatus" onchange="renderProjects()"><option value="">Semua Status</option><option value="🔄 Berjalan">🔄 Berjalan</option><option value="⏳ Belum">⏳ Belum</option><option value="✅ Selesai">✅ Selesai</option><option value="🚨 Terlambat">🚨 Terlambat</option></select>
+    </div>
+  </div>
+  <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card c1"><div class="stat-label">Total Proyek</div><div class="stat-value c1" id="projTotal">0</div></div>
+    <div class="stat-card c2"><div class="stat-label">🔄 Berjalan</div><div class="stat-value c2" id="projActive">0</div></div>
+    <div class="stat-card c3"><div class="stat-label">Avg Progress</div><div class="stat-value c3" id="projAvg">0%</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📁 Daftar Proyek</div>
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:10px" onclick="toggleAddProject()">+ Tambah Proyek</button>
+      <div class="add-form" id="addProjectForm" style="margin-bottom:10px">
+        <div class="form-row">
+          <input class="form-input" id="newProjName" placeholder="Nama proyek...">
+          <select class="form-input" id="newProjCat"><option>Design</option><option>Self-dev</option><option>Personal</option><option>Pekerjaan</option><option>Lainnya</option></select>
+          <input class="form-input" id="newProjDeadline" type="date">
+          <input class="form-input" id="newProjSubtasks" placeholder="Sub-tasks (opsional)">
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="addProject()">💾 Simpan</button><button class="btn btn-ghost btn-sm" onclick="toggleAddProject()">Batal</button></div>
+      </div>
+      <div id="projectList"></div>
+    </div>
+    <div class="card"><div class="card-title">📊 Progress per Proyek</div><div class="chart-wrap-tall"><canvas id="chartProjectBar"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════ FINANCE ══════ -->
+<div id="view-finance" class="view">
+  <div class="topbar">
+    <h1>💰 Finance</h1>
+    <div class="topbar-right"><button class="menu-btn" onclick="openSidebar()">☰</button><button class="btn btn-primary btn-sm" onclick="toggleAddFin()">+ Catat Transaksi</button></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card c2"><div class="stat-label">💚 Pemasukan</div><div class="stat-value c2" style="font-size:16px" id="finIn">Rp 0</div></div>
+    <div class="stat-card c3"><div class="stat-label">❤️ Pengeluaran</div><div class="stat-value c3" style="font-size:16px" id="finOut">Rp 0</div></div>
+    <div class="stat-card c4"><div class="stat-label">💙 Saldo</div><div class="stat-value c4" style="font-size:16px" id="finSaldo">Rp 0</div></div>
+    <div class="stat-card c1"><div class="stat-label">💹 Saving Rate</div><div class="stat-value c1" id="finSaveRate">0%</div></div>
+  </div>
+  <div class="add-form" id="addFinForm">
+    <div class="form-row">
+      <input class="form-input" id="newFinDesc" placeholder="Deskripsi transaksi...">
+      <select class="form-input" id="newFinType"><option value="Pemasukan">💚 Pemasukan</option><option value="Pengeluaran">❤️ Pengeluaran</option></select>
+      <input class="form-input" id="newFinAmount" type="number" placeholder="Nominal (Rp)" min="0">
+      <select class="form-input" id="newFinCat"><option>Gaji</option><option>Freelance</option><option>Bisnis</option><option>Kebutuhan</option><option>Transport</option><option>Makan</option><option>Hiburan</option><option>Kesehatan</option><option>Lainnya</option></select>
+      <input class="form-input" id="newFinNote" placeholder="Catatan (opsional)">
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="addFinance()">💾 Simpan</button><button class="btn btn-ghost btn-sm" onclick="toggleAddFin()">Batal</button></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📋 Riwayat Transaksi</div>
+      <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap">
+        <select class="filter-select" id="filterFinType" onchange="renderFinance()"><option value="">Semua Tipe</option><option value="Pemasukan">Pemasukan</option><option value="Pengeluaran">Pengeluaran</option></select>
+        <select class="filter-select" id="filterFinCat" onchange="renderFinance()"><option value="">Semua Kat.</option><option>Gaji</option><option>Freelance</option><option>Bisnis</option><option>Kebutuhan</option><option>Transport</option><option>Makan</option><option>Hiburan</option><option>Kesehatan</option></select>
+      </div>
+      <div id="financeList"></div>
+    </div>
+    <div class="card"><div class="card-title">🥧 Pengeluaran per Kategori</div><div class="chart-wrap-tall"><canvas id="chartFinCat"></canvas></div></div>
+  </div>
+  <div class="card"><div class="card-title">📈 Pemasukan vs Pengeluaran</div><div class="chart-wrap"><canvas id="chartFinTrend"></canvas></div></div>
+</div>
+
+</div><!-- end .main -->
+<div class="toast" id="toast"></div>
+
+<!-- ════ QUICK CAPTURE ════ -->
+<div class="qc-overlay" id="qcOverlay" onclick="closeQC()"></div>
+<button class="qc-fab" id="qcFab" onclick="toggleQC()" title="Quick Capture">+</button>
+<div class="qc-panel" id="qcPanel">
+  <div class="qc-title">
+    ⚡ Quick Capture
+    <button onclick="closeQC()" style="background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1">×</button>
+  </div>
+  <div class="qc-type-row">
+    <div class="qc-type-btn active" id="qct-task" onclick="setQCType('task')">📋 Task</div>
+    <div class="qc-type-btn" id="qct-finance" onclick="setQCType('finance')">💰 Keuangan</div>
+    <div class="qc-type-btn" id="qct-time" onclick="setQCType('time')">⏱️ Waktu</div>
+  </div>
+  <!-- Task fields -->
+  <div class="qc-fields" id="qcFieldsTask">
+    <input class="qc-field" id="qcTaskName" placeholder="Nama task...">
+    <div style="display:flex;gap:8px">
+      <select class="qc-field" id="qcTaskPri" style="flex:1">
+        <option value="🟡 Sedang">🟡 Sedang</option>
+        <option value="🔴 Tinggi">🔴 Tinggi</option>
+        <option value="🟢 Rendah">🟢 Rendah</option>
+      </select>
+      <select class="qc-field" id="qcTaskCat" style="flex:1">
+        <option value="">— Kategori —</option>
+        <option>Pekerjaan</option><option>Kesehatan</option><option>Self-dev</option><option>Personal</option><option>Lainnya</option>
+      </select>
+    </div>
+    <div class="tag-input-wrap" id="qcTagWrap">
+      <input id="qcTaskTagInput" placeholder="Tags (Enter untuk tambah)..." onkeydown="handleTagInput(event,'qcTask')">
+    </div>
+    <div id="qcTaskTagList" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+    <button class="btn btn-primary" onclick="qcSaveTask()">💾 Simpan Task</button>
+  </div>
+  <!-- Finance fields -->
+  <div class="qc-fields" id="qcFieldsFinance" style="display:none">
+    <input class="qc-field" id="qcFinDesc" placeholder="Deskripsi...">
+    <div style="display:flex;gap:8px">
+      <select class="qc-field" id="qcFinType" style="flex:1">
+        <option value="Pemasukan">💚 Pemasukan</option>
+        <option value="Pengeluaran">❤️ Pengeluaran</option>
+      </select>
+      <input class="qc-field" id="qcFinAmount" type="number" placeholder="Nominal (Rp)" style="flex:1">
+    </div>
+    <select class="qc-field" id="qcFinCat">
+      <option>Gaji</option><option>Freelance</option><option>Kebutuhan</option><option>Transport</option><option>Makan</option><option>Hiburan</option><option>Kesehatan</option><option>Lainnya</option>
+    </select>
+    <button class="btn btn-primary" onclick="qcSaveFinance()">💾 Simpan Transaksi</button>
+  </div>
+  <!-- Time fields -->
+  <div class="qc-fields" id="qcFieldsTime" style="display:none">
+    <input class="qc-field" id="qcTimeAct" placeholder="Nama aktivitas...">
+    <div style="display:flex;gap:8px">
+      <select class="qc-field" id="qcTimeCat" style="flex:1">
+        <option>Fokus</option><option>Admin</option><option>Kesehatan</option><option>Self-dev</option><option>Personal</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input class="qc-field" id="qcTimeStart" type="time" value="08:00" style="flex:1">
+      <input class="qc-field" id="qcTimeEnd" type="time" value="09:00" style="flex:1">
+    </div>
+    <button class="btn btn-primary" onclick="qcSaveTime()">💾 Simpan Log Waktu</button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════ */
+const SK = 'prohub_lucky_v3';
+let saveTimer = null;
+
+function saveData() {
+  const dot = document.getElementById('saveDot');
+  const lbl = document.getElementById('saveLabel');
+  dot.classList.add('saving'); lbl.textContent = 'Menyimpan...';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(SK, JSON.stringify({ tasks, weeklyGoals, monthlyGoals, habitData, timeLogs, projects, finances, moodData }));
+      dot.classList.remove('saving'); lbl.textContent = 'Tersimpan ✓';
+    } catch(e) { lbl.textContent = '⚠️ Gagal simpan'; }
+  }, 500);
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(SK);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.tasks) tasks = d.tasks;
+    if (d.weeklyGoals) weeklyGoals = d.weeklyGoals;
+    if (d.monthlyGoals) monthlyGoals = d.monthlyGoals;
+    if (d.habitData) habitData = d.habitData;
+    if (d.timeLogs) timeLogs = d.timeLogs;
+    if (d.projects) projects = d.projects;
+    if (d.finances) finances = d.finances;
+    if (d.moodData) moodData = d.moodData;
+  } catch(e) { console.warn('Load failed', e); }
+}
+
+function exportData() {
+  const blob = new Blob([localStorage.getItem(SK) || '{}'], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'prohub_lucky_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  showToast('📥 Backup berhasil di-download!');
+}
+
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.tasks) tasks = d.tasks;
+      if (d.weeklyGoals) weeklyGoals = d.weeklyGoals;
+      if (d.monthlyGoals) monthlyGoals = d.monthlyGoals;
+      if (d.habitData) habitData = d.habitData;
+      if (d.timeLogs) timeLogs = d.timeLogs;
+      if (d.projects) projects = d.projects;
+      if (d.finances) finances = d.finances;
+      if (d.moodData) moodData = d.moodData;
+      saveData(); renderView(currentView);
+      showToast('✅ Data berhasil di-import!');
+    } catch(err) { showToast('❌ File tidak valid'); }
+  };
+  r.readAsText(file); e.target.value = '';
+}
+
+
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+let tasks = [];
+let weeklyGoals = [];
+let monthlyGoals = [];
+let currentTaskView = 'table'; // 'table' | 'kanban'
+let pendingTags = { newTask: [], qcTask: [] }; // tags being built in forms
+let activeTagFilter = null; // currently active tag filter
+const habits = ['💪 Olahraga','😊 Mood','📚 Membaca','📖 Belajar','💧 Minum Air','😴 Tidur Cukup','💻 Coding','📓 Jurnal','🧘 Meditasi'];
+let habitData = {};
+const hKey = (h, w, d) => `${h}|${w}|${d}`;
+
+const moodOptions = [
+  { e:'—', l:'Belum', s:0 },
+  { e:'🤩', l:'Semangat', s:10 },
+  { e:'😄', l:'Bahagia', s:9 },
+  { e:'😌', l:'Tenang', s:7 },
+  { e:'😐', l:'Biasa', s:6 },
+  { e:'😴', l:'Lelah', s:5 },
+  { e:'😤', l:'Frustasi', s:4 },
+  { e:'😰', l:'Cemas', s:3 },
+  { e:'😢', l:'Sedih', s:2 },
+];
+let moodData = [
+  { day:'Sen', mood:0, emosi:'— Belum' },
+  { day:'Sel', mood:0, emosi:'— Belum' },
+  { day:'Rab', mood:0, emosi:'— Belum' },
+  { day:'Kam', mood:0, emosi:'— Belum' },
+  { day:'Jum', mood:0, emosi:'— Belum' },
+  { day:'Sab', mood:0, emosi:'— Belum' },
+  { day:'Min', mood:0, emosi:'— Belum' },
+];
+
+let timeLogs = [];
+let projects = [];
+let finances = [];
+let currentGoalTab = 'weekly', currentView = 'dashboard';
+let charts = {};
+
+/* ════════════════════════════════════════
+   UTILS
+════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function formatRp(n) { return 'Rp ' + Math.abs(n).toLocaleString('id-ID'); }
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+const scX = { ticks:{color:'rgba(255,255,255,.35)',font:{size:10}}, grid:{color:'transparent'} };
+const scY = { ticks:{color:'rgba(255,255,255,.35)',font:{size:10}}, grid:{color:'rgba(255,255,255,.05)'} };
+const scNG = { x:scX, y:scY };
+
+function mkChart(id, type, data, opts = {}) {
+  destroyChart(id);
+  const ctx = document.getElementById(id); if (!ctx) return;
+  const isPieLike = type === 'pie' || type === 'doughnut';
+  const defaultLegend = {
+    position: isPieLike ? 'bottom' : 'top',
+    labels: { color:'rgba(255,255,255,.55)', font:{family:'DM Sans',size:10}, boxWidth:10, padding:8 }
+  };
+  charts[id] = new Chart(ctx, {
+    type, data,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: defaultLegend },
+      ...opts,
+      ...(opts.plugins ? { plugins: { legend: defaultLegend, ...opts.plugins } } : {})
+    }
+  });
+}
+
+function emptyChart(id, msg = 'Belum ada data') {
+  destroyChart(id);
+  const ctx = document.getElementById(id); if (!ctx) return;
+  mkChart(id, 'doughnut', {
+    labels: [msg],
+    datasets: [{ data:[1], backgroundColor:['rgba(255,255,255,.05)'], borderWidth:0 }]
+  }, { plugins:{ legend:{ display:false }, tooltip:{ enabled:false } } });
+}
+
+/* ════════════════════════════════════════
+   NAV
+════════════════════════════════════════ */
+function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+
+const sideMap = { dashboard:0, tasks:1, goals:2, habits:3, time:4, projects:5, finance:6 };
+
+function showView(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  currentView = v;
+  document.querySelectorAll('.nav-item')[sideMap[v]]?.classList.add('active');
+  document.getElementById('bn-' + v)?.classList.add('active');
+  const btn = document.getElementById('bn-' + v);
+  if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  closeSidebar();
+  renderView(v);
+  window.scrollTo(0, 0);
+  setTimeout(() => { Object.values(charts).forEach(c => { try { c.resize(); } catch(e){} }); }, 80);
+}
+
+function renderView(v) {
+  if (v === 'dashboard') renderDashboard();
+  else if (v === 'tasks') renderTasks();
+  else if (v === 'goals') renderGoals();
+  else if (v === 'habits') renderHabits();
+  else if (v === 'time') renderTimeLogs();
+  else if (v === 'projects') renderProjects();
+  else if (v === 'finance') renderFinance();
+}
+
+/* ════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════ */
+function renderDashboard() {
+  const done = tasks.filter(t => t.status === '✅ Sudah').length, tot = tasks.length;
+  document.getElementById('dash-tasks-done').textContent = done;
+  document.getElementById('dash-tasks-total').textContent = tot;
+  document.getElementById('dash-task-bar').style.width = (tot ? done/tot*100 : 0) + '%';
+
+  const allG = [...weeklyGoals, ...monthlyGoals];
+  const gDone = allG.filter(g => g.status === '✅ Tercapai').length;
+  document.getElementById('dash-goals-done').textContent = gDone;
+  document.getElementById('dash-goals-total').textContent = allG.length;
+  document.getElementById('dash-goal-bar').style.width = (allG.length ? gDone/allG.length*100 : 0) + '%';
+
+  document.getElementById('dash-hours').textContent = timeLogs.reduce((s,l)=>s+l.hours,0);
+  const tIn = finances.filter(f=>f.type==='Pemasukan').reduce((s,f)=>s+f.amount,0);
+  const tOut = finances.filter(f=>f.type==='Pengeluaran').reduce((s,f)=>s+f.amount,0);
+  document.getElementById('dash-saldo').textContent = formatRp(tIn - tOut);
+  document.getElementById('dash-pemasukan').textContent = 'In: ' + formatRp(tIn);
+
+  const cats = ['Pekerjaan','Kesehatan','Self-dev','Personal','Lainnya'];
+  const catCounts = cats.map(c => tasks.filter(t=>t.cat===c).length);
+  if (catCounts.some(v=>v>0)) {
+    mkChart('chartTaskCat', 'doughnut', { labels:cats, datasets:[{ data:catCounts, backgroundColor:['#7c6aff','#6affd4','#ff6a9e','#ffd56a','#6aaeff'], borderWidth:0, hoverOffset:5 }] });
+  } else emptyChart('chartTaskCat');
+
+  const tCats = [...new Set(timeLogs.map(t=>t.cat))];
+  if (tCats.length) {
+    mkChart('chartTimePie','pie',{labels:tCats,datasets:[{data:tCats.map(c=>timeLogs.filter(t=>t.cat===c).reduce((s,l)=>s+l.hours,0)),backgroundColor:['#7c6aff','#ffd56a','#6affd4','#ff6a9e','#6aaeff'],borderWidth:0}]});
+  } else emptyChart('chartTimePie');
+
+  const moodScores = moodData.map(m => m.mood === 0 ? null : m.mood);
+  mkChart('chartMood','line',{labels:moodData.map(m=>m.day),datasets:[{label:'Mood',data:moodScores,borderColor:'#7c6aff',backgroundColor:'rgba(124,106,255,.1)',fill:true,tension:.4,pointBackgroundColor:moodScores.map(s=>s===null?'rgba(255,255,255,.15)':'#7c6aff'),pointRadius:4,spanGaps:true}]},{scales:{y:{min:0,max:10,...scY},x:scX}});
+
+  const finCats = ['Gaji','Freelance','Bisnis','Kebutuhan','Transport','Makan','Hiburan'];
+  mkChart('chartFinance','bar',{labels:finCats,datasets:[{label:'Pemasukan',data:finCats.map(c=>finances.filter(f=>f.type==='Pemasukan'&&f.cat===c).reduce((s,f)=>s+f.amount,0)),backgroundColor:'rgba(74,222,128,.7)',borderRadius:5},{label:'Pengeluaran',data:finCats.map(c=>finances.filter(f=>f.type==='Pengeluaran'&&f.cat===c).reduce((s,f)=>s+f.amount,0)),backgroundColor:'rgba(248,113,113,.7)',borderRadius:5}]},{scales:{x:scX,y:{...scY,ticks:{...scY.ticks,callback:v=>'Rp'+(v/1e6).toFixed(1)+'jt'}}}});
+
+  renderDashHabits();
+  renderDashMood();
+}
+
+function renderDashMood() {
+  const el = document.getElementById('dashMoodRow'); if (!el) return;
+  let html3 = '';
+  moodData.forEach(function(m, i) {
+    let opts = '';
+    moodOptions.forEach(function(o) {
+      const sel = m.emosi === o.e + ' ' + o.l ? ' selected' : '';
+      opts += '<option value="' + o.e + ' ' + o.l + '"' + sel + '>' + o.e + ' ' + o.l + '</option>';
+    });
+    html3 += '<div class="mood-card">';
+    html3 += '<span class="emoji">' + m.emosi.split(' ')[0] + '</span>';
+    html3 += '<div class="mday">' + m.day + '</div>';
+    html3 += '<div class="mscore">' + (m.mood === 0 ? '—' : m.mood) + '</div>';
+    html3 += '<select onchange="setMood(' + i + ',this.value)">' + opts + '</select>';
+    html3 += '</div>';
+  });
+  el.innerHTML = html3;
+}
+
+function renderDashHabits() {
+  const el = document.getElementById('dashHabits'); if (!el) return;
+  el.innerHTML = habits.map(h => {
+    const tot = [0,1,2,3,4,5,6].reduce((s,d)=>s+(habitData[hKey(h,0,d)]?1:0),0);
+    const dots = [0,1,2,3,4,5,6].map(d =>
+      `<div class="habit-dot ${habitData[hKey(h,0,d)]?'checked':''}" data-h="${h}" data-w="0" data-d="${d}" onclick="toggleHabitByAttr(this)"></div>`
+    ).join('');
+    return `<div class="habit-row" style="min-width:420px"><div class="habit-name">${h}</div>${dots}<div class="habit-pct">${Math.round(tot/7*100)}%</div></div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════
+   TASKS
+════════════════════════════════════════ */
+function toggleAddTask() { document.getElementById('addTaskForm').classList.toggle('open'); }
+
+function addTask() {
+  const name = document.getElementById('newTaskName').value.trim();
+  if (!name) { showToast('⚠️ Nama task wajib diisi!'); return; }
+  tasks.push({
+    id: Date.now(),
+    name,
+    cat: document.getElementById('newTaskCat').value || 'Lainnya',
+    priority: document.getElementById('newTaskPri').value || '🟡 Sedang',
+    deadline: document.getElementById('newTaskDeadline').value || '',
+    status: '⏳ Belum',
+    hours: parseFloat(document.getElementById('newTaskHours').value) || 0,
+    tags: [...(pendingTags.newTask || [])]
+  });
+  document.getElementById('newTaskName').value = '';
+  document.getElementById('newTaskHours').value = '';
+  pendingTags.newTask = [];
+  renderPendingTags('newTask');
+  document.getElementById('addTaskForm').classList.remove('open');
+  saveData(); renderTasks(); showToast('✅ Task ditambahkan!');
+}
+
+function toggleTaskCheck(id) {
+  const t = tasks.find(x=>x.id===id); if (!t) return;
+  t.status = t.status === '✅ Sudah' ? '⏳ Belum' : '✅ Sudah';
+  saveData();
+  const sM = {'✅ Sudah':'s-done','🔄 Proses':'s-proc','⏳ Belum':'s-wait'};
+  const sel = document.querySelector(`select[onchange="updateTaskStatus(${id},this.value)"]`);
+  if (sel) {
+    sel.value = t.status;
+    sel.className = `inline-select ${sM[t.status]||'s-wait'}`;
+    const row = sel.closest('tr');
+    if (row) row.className = t.status === '✅ Sudah' ? 'done' : '';
+  }
+}
+
+function updateTaskPriority(id, val) {
+  const t = tasks.find(x=>x.id===id); if (!t) return;
+  t.priority = val; saveData();
+  const pM = {'🔴 Tinggi':'p-high','🟡 Sedang':'p-med','🟢 Rendah':'p-low'};
+  const sel = document.querySelector(`select[onchange="updateTaskPriority(${id},this.value)"]`);
+  if (sel) sel.className = `inline-select ${pM[val]||'p-med'}`;
+}
+
+function updateTaskStatus(id, val) {
+  const t = tasks.find(x=>x.id===id); if (!t) return;
+  t.status = val; saveData();
+  const sM = {'✅ Sudah':'s-done','🔄 Proses':'s-proc','⏳ Belum':'s-wait'};
+  const sel = document.querySelector(`select[onchange="updateTaskStatus(${id},this.value)"]`);
+  if (sel) sel.className = `inline-select ${sM[val]||'s-wait'}`;
+  const row = sel?.closest('tr');
+  if (row) {
+    const cb = row.querySelector('.task-checkbox');
+    if (cb) cb.checked = val === '✅ Sudah';
+    row.className = val === '✅ Sudah' ? 'done' : '';
+  }
+}
+
+function deleteTask(id) {
+  if (!confirm('Hapus task ini?')) return;
+  tasks = tasks.filter(t=>t.id!==id);
+  saveData(); renderTasks(); showToast('🗑️ Task dihapus');
+}
+
+function renderTasks() {
+  const s = (document.getElementById('taskSearch')?.value||'').toLowerCase();
+  const st = document.getElementById('filterStatus')?.value||'';
+  const pr = document.getElementById('filterPriority')?.value||'';
+  const ct = document.getElementById('filterCat')?.value||'';
+  const sort = document.getElementById('sortTask')?.value||'';
+
+  let f = tasks.filter(t =>
+    (!s || t.name.toLowerCase().includes(s) || t.cat.toLowerCase().includes(s)) &&
+    (!st || t.status === st) && (!pr || t.priority === pr) && (!ct || t.cat === ct) &&
+    (!activeTagFilter || (t.tags && t.tags.includes(activeTagFilter)))
+  );
+
+  // Render tag filter chips
+  renderTagFilterRow();
+
+  if (currentTaskView === 'kanban') {
+    renderKanban(f); renderTaskCharts(); return;
+  }
+  const priOrd = ['🔴 Tinggi','🟡 Sedang','🟢 Rendah'];
+  const stOrd = ['✅ Sudah','🔄 Proses','⏳ Belum'];
+  if (sort==='priority') f.sort((a,b)=>priOrd.indexOf(a.priority)-priOrd.indexOf(b.priority));
+  else if (sort==='deadline') f.sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  else if (sort==='status') f.sort((a,b)=>stOrd.indexOf(a.status)-stOrd.indexOf(b.status));
+
+  const pM = {'🔴 Tinggi':'p-high','🟡 Sedang':'p-med','🟢 Rendah':'p-low'};
+  const sM = {'✅ Sudah':'s-done','🔄 Proses':'s-proc','⏳ Belum':'s-wait'};
+
+  const tb = document.getElementById('taskTableBody'); if (!tb) return;
+  tb.innerHTML = !f.length
+    ? `<tr><td colspan="8"><div class="empty-state"><div class="big">📭</div>Belum ada task. Klik "+ Tambah Task" untuk mulai.</div></td></tr>`
+    : f.map(t => `
+    <tr class="${t.status==='✅ Sudah'?'done':''}">
+      <td><input type="checkbox" class="task-checkbox" ${t.status==='✅ Sudah'?'checked':''} onchange="toggleTaskCheck(${t.id})"></td>
+      <td class="task-name" style="font-weight:500;min-width:110px">
+        ${t.name}
+        ${t.tags&&t.tags.length?'<div style="margin-top:3px;display:flex;gap:3px;flex-wrap:wrap">'+t.tags.map(tg=>`<span class="tag-badge" onclick="setTagFilter('${tg}')" style="cursor:pointer">#${tg}</span>`).join('')+'</div>':''}
+      </td>
+      <td>
+        <select class="inline-select ${pM[t.priority]||'p-med'}" onchange="updateTaskPriority(${t.id},this.value)" style="background:transparent;border:none;color:inherit">
+          <option value="🔴 Tinggi" ${t.priority==='🔴 Tinggi'?'selected':''}>🔴 Tinggi</option>
+          <option value="🟡 Sedang" ${t.priority==='🟡 Sedang'?'selected':''}>🟡 Sedang</option>
+          <option value="🟢 Rendah" ${t.priority==='🟢 Rendah'?'selected':''}>🟢 Rendah</option>
+        </select>
+      </td>
+      <td>
+        <select class="inline-select ${sM[t.status]||'s-wait'}" onchange="updateTaskStatus(${t.id},this.value)" style="background:transparent;border:none;color:inherit">
+          <option value="⏳ Belum" ${t.status==='⏳ Belum'?'selected':''}>⏳ Belum</option>
+          <option value="🔄 Proses" ${t.status==='🔄 Proses'?'selected':''}>🔄 Proses</option>
+          <option value="✅ Sudah" ${t.status==='✅ Sudah'?'selected':''}>✅ Sudah</option>
+        </select>
+      </td>
+      <td><button class="btn btn-danger task-delete-btn" onclick="deleteTask(${t.id})" style="padding:3px 8px;font-size:11px;line-height:1">✕</button></td>
+      <td><span class="cat-badge">${t.cat}</span></td>
+      <td style="color:var(--text2);font-size:11px;white-space:nowrap">${t.deadline||'—'}</td>
+      <td style="color:var(--accent4);font-weight:600;white-space:nowrap">${t.hours?t.hours+'j':'—'}</td>
+    </tr>`).join('');
+
+  renderTaskCharts();
+}
+
+/* ════════════════════════════════════════
+   GOALS
+════════════════════════════════════════ */
+function switchGoalTab(tab, btn) {
+  currentGoalTab = tab;
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active'); renderGoals();
+}
+function toggleAddGoal() { document.getElementById('addGoalForm').classList.toggle('open'); }
+
+function addGoal() {
+  const name = document.getElementById('newGoalName').value.trim();
+  if (!name) { showToast('⚠️ Nama goal wajib diisi!'); return; }
+  const g = {
+    id: Date.now(), name,
+    cat: document.getElementById('newGoalCat').value,
+    target: document.getElementById('newGoalTarget').value,
+    status: '⏳ Belum', notes: ''
+  };
+  if (currentGoalTab==='weekly') weeklyGoals.push(g); else monthlyGoals.push(g);
+  document.getElementById('newGoalName').value = '';
+  document.getElementById('newGoalTarget').value = '';
+  document.getElementById('addGoalForm').classList.remove('open');
+  saveData(); renderGoals(); showToast('✅ Goal ditambahkan!');
+}
+
+function toggleGoalCheck(id) {
+  const all = [...weeklyGoals,...monthlyGoals];
+  const g = all.find(x=>x.id===id); if (!g) return;
+  g.status = g.status==='✅ Tercapai' ? '⏳ Belum' : '✅ Tercapai';
+  saveData(); renderGoals();
+}
+
+function updateGoalStatus(id, val) {
+  const all = [...weeklyGoals,...monthlyGoals];
+  const g = all.find(x=>x.id===id); if (!g) return;
+  g.status = val; saveData(); renderGoals();
+}
+
+function deleteGoal(id) {
+  if (!confirm('Hapus goal ini?')) return;
+  weeklyGoals = weeklyGoals.filter(g=>g.id!==id);
+  monthlyGoals = monthlyGoals.filter(g=>g.id!==id);
+  saveData(); renderGoals(); showToast('🗑️ Goal dihapus');
+}
+
+function renderGoals() {
+  const goals = currentGoalTab==='weekly' ? weeklyGoals : monthlyGoals;
+  document.getElementById('goalTabTitle').textContent = currentGoalTab==='weekly' ? '📅 Goals Mingguan' : '📆 Goals Bulanan';
+  const allG = [...weeklyGoals,...monthlyGoals];
+  const gDone = allG.filter(g=>g.status==='✅ Tercapai').length;
+  document.getElementById('goalTotal').textContent = allG.length;
+  document.getElementById('goalDone').textContent = gDone;
+  document.getElementById('goalPct').textContent = allG.length ? Math.round(gDone/allG.length*100)+'%' : '0%';
+
+  const sM = {'✅ Tercapai':'s-done','🔄 Proses':'s-proc','⏳ Belum':'s-wait'};
+  document.getElementById('goalList').innerHTML = !goals.length
+    ? `<div class="empty-state"><div class="big">🎯</div>Belum ada goals. Klik "+ Tambah Goal" untuk mulai.</div>`
+    : goals.map(g => `
+    <div class="goal-item">
+      <input type="checkbox" class="goal-checkbox" ${g.status==='✅ Tercapai'?'checked':''} onchange="toggleGoalCheck(${g.id})">
+      <div style="flex:1">
+        <div class="goal-text ${g.status==='✅ Tercapai'?'done':''}" style="font-size:13px;font-weight:500">${g.name}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${g.cat}${g.target?' · '+g.target:''}</div>
+        <div class="goal-actions">
+          <select class="inline-select ${sM[g.status]||'s-wait'}" onchange="updateGoalStatus(${g.id},this.value)" style="background:var(--card2)">
+            <option value="⏳ Belum" ${g.status==='⏳ Belum'?'selected':''}>⏳ Belum</option>
+            <option value="🔄 Proses" ${g.status==='🔄 Proses'?'selected':''}>🔄 Proses</option>
+            <option value="✅ Tercapai" ${g.status==='✅ Tercapai'?'selected':''}>✅ Tercapai</option>
+          </select>
+          <button class="btn btn-danger btn-icon" onclick="deleteGoal(${g.id})">✕ Hapus</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const catG = {};
+  allG.forEach(g => { catG[g.cat] = (catG[g.cat]||0)+1; });
+  if (Object.keys(catG).length) {
+    mkChart('chartGoalCat','doughnut',{labels:Object.keys(catG),datasets:[{data:Object.values(catG),backgroundColor:['#7c6aff','#ff6a9e','#6affd4','#ffd56a','#6aaeff'],borderWidth:0}]});
+  } else emptyChart('chartGoalCat');
+
+  if (allG.length) {
+    mkChart('chartGoalProgress','bar',{labels:allG.map(g=>g.name.substring(0,14)+'…'),datasets:[{label:'%',data:allG.map(g=>g.status==='✅ Tercapai'?100:g.status==='🔄 Proses'?50:0),backgroundColor:allG.map(g=>g.status==='✅ Tercapai'?'rgba(74,222,128,.7)':g.status==='🔄 Proses'?'rgba(124,106,255,.7)':'rgba(55,65,81,.7)'),borderRadius:5}]},{scales:{x:scX,y:{max:100,...scY,ticks:{...scY.ticks,callback:v=>v+'%'}}}});
+  } else emptyChart('chartGoalProgress');
+}
+
+/* ════════════════════════════════════════
+   HABITS — FIX: bar chart & mood chart tidak terpotong
+════════════════════════════════════════ */
+function renderHabits() {
+  const el = document.getElementById('habitMain'); if (!el) return;
+  const week = parseInt(document.getElementById('habitWeekFilter')?.value || 0);
+
+  // ── Habit dots grid ──
+  el.innerHTML = habits.map(h => {
+    const tot = [0,1,2,3,4,5,6].reduce((s,d) => s + (habitData[hKey(h,week,d)] ? 1 : 0), 0);
+    const dots = [0,1,2,3,4,5,6].map(d =>
+      `<div class="habit-dot ${habitData[hKey(h,week,d)] ? 'checked' : ''}" data-h="${h}" data-w="${week}" data-d="${d}" onclick="toggleHabitByAttr(this)"></div>`
+    ).join('');
+    return `<div class="habit-row" style="min-width:500px"><div class="habit-name">${h}</div>${dots}<div class="habit-pct">${Math.round(tot/7*100)}%</div></div>`;
+  }).join('');
+
+  // ── FIX: HTML Bar chart konsistensi ──
+  // Gunakan .html-bar-chart dengan min-width yang cukup untuk 9 habit
+  // Sudah dibungkus .hscroll-wrap di HTML, jadi scroll otomatis kalau terlalu lebar
+  const pcts = habits.map(function(h) {
+    var t = [0,1,2,3,4,5,6].reduce(function(s,d){ return s + (habitData[hKey(h,week,d)] ? 1 : 0); }, 0);
+    return Math.round(t/7*100);
+  });
+  const barEl = document.getElementById('habitBarChart');
+  if (barEl) {
+    let html2 = '<div class="html-bar-chart">';
+    habits.forEach(function(h, i) {
+      const lbl = h.split(' ').slice(1).join(' ');
+      const pct = pcts[i];
+      const col = pct >= 70 ? '#4ade80' : pct >= 40 ? '#fbbf24' : '#f87171';
+      const barH = Math.max(pct, 2);
+      html2 += '<div class="html-bar-col">';
+      html2 += '<div class="html-bar-pct">' + pct + '%</div>';
+      html2 += '<div class="html-bar-track">';
+      html2 += '<div class="html-bar-fill" style="height:' + barH + '%;background:' + col + ';opacity:.85"></div>';
+      html2 += '</div>';
+      html2 += '<div class="html-bar-label">' + lbl + '</div>';
+      html2 += '</div>';
+    });
+    html2 += '</div>';
+    barEl.innerHTML = html2;
+  }
+
+  // ── Mood cards (scrollable) ──
+  const mc = document.getElementById('moodCards');
+  if (mc) {
+    let mcHtml = '';
+    moodData.forEach(function(m, i) {
+      let opts = '';
+      moodOptions.forEach(function(o) {
+        const sel = m.emosi === o.e + ' ' + o.l ? ' selected' : '';
+        opts += '<option value="' + o.e + ' ' + o.l + '"' + sel + '>' + o.e + ' ' + o.l + '</option>';
+      });
+      mcHtml += '<div class="mood-card">';
+      mcHtml += '<span class="emoji">' + m.emosi.split(' ')[0] + '</span>';
+      mcHtml += '<div class="mday">' + m.day + '</div>';
+      mcHtml += '<div class="mscore">' + (m.mood === 0 ? '—' : m.mood) + '</div>';
+      mcHtml += '<select onchange="setMood(' + i + ',this.value)">' + opts + '</select>';
+      mcHtml += '</div>';
+    });
+    mc.innerHTML = mcHtml;
+  }
+
+  // ── FIX: Mood bar chart ──
+  // Dibungkus .hscroll-wrap#moodLineChartWrap di HTML.
+  // Di dalam #moodLineChart, render div dengan class .mood-bar-inner (min-width:360px)
+  // sehingga di desktop terlihat penuh, di mobile narrow bisa di-scroll.
+  const moodEl = document.getElementById('moodLineChart');
+  if (moodEl) {
+    const scores = moodData.map(m => m.mood);
+    const hasData = scores.some(s => s > 0);
+    if (!hasData) {
+      moodEl.innerHTML = '<div style="text-align:center;color:var(--text3);font-size:12px;padding:20px 0">Belum ada data mood — pilih mood di atas</div>';
+    } else {
+      // Bar tinggi dalam px — tidak clip di desktop, scroll di mobile
+      const maxBarH = 72;
+      let bars = '<div class="mood-bar-inner">';
+      moodData.forEach(function(m) {
+        const fillH = m.mood === 0 ? 3 : Math.max(6, Math.round((m.mood / 10) * maxBarH));
+        const col = m.mood === 0 ? 'rgba(255,255,255,.06)' : (m.mood >= 7 ? '#4ade80' : m.mood >= 4 ? '#fbbf24' : '#f87171');
+        bars += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:40px;">';
+        bars += '<div style="font-size:10px;font-weight:700;color:var(--text2);height:14px;line-height:14px">' + (m.mood === 0 ? '—' : m.mood) + '</div>';
+        // Track pakai px bukan % — tidak bergantung pada tinggi parent
+        bars += '<div style="width:100%;background:var(--card2);border-radius:5px 5px 0 0;height:' + maxBarH + 'px;display:flex;align-items:flex-end;flex-shrink:0">';
+        bars += '<div style="width:100%;height:' + fillH + 'px;background:' + col + ';border-radius:5px 5px 0 0;opacity:.9;transition:height .4s ease"></div>';
+        bars += '</div>';
+        bars += '<div style="font-size:14px;line-height:1.2">' + m.emosi.split(' ')[0] + '</div>';
+        bars += '<div style="font-size:9px;color:var(--text3);white-space:nowrap">' + m.day + '</div>';
+        bars += '</div>';
+      });
+      bars += '</div>';
+      moodEl.innerHTML = bars;
+    }
+  }
+
+  // ── Rekap mingguan Chart.js ──
+  const weekIndices = [0,1,2,3];
+  const weekLabels  = ['Mgg Ini','Mgg 1','Mgg 2','Mgg 3'];
+  mkChart('chartHabitWeekly','line',{
+    labels: weekLabels,
+    datasets: habits.map((h,i) => ({
+      label: h.split(' ').slice(1).join(' '),
+      data: weekIndices.map(w => {
+        const t = [0,1,2,3,4,5,6].reduce((s,d) => s + (habitData[hKey(h,w,d)] ? 1 : 0), 0);
+        return Math.round(t/7*100);
+      }),
+      borderColor:  ['#7c6aff','#ff6a9e','#6affd4','#ffd56a','#6aaeff','#f87171','#a78bfa','#34d399','#fb923c'][i],
+      backgroundColor: 'transparent',
+      tension:.4, pointRadius:4,
+      pointBackgroundColor: ['#7c6aff','#ff6a9e','#6affd4','#ffd56a','#6aaeff','#f87171','#a78bfa','#34d399','#fb923c'][i]
+    }))
+  },{
+    scales:{
+      y:{ min:0, max:100, ...scY, ticks:{...scY.ticks,callback:v=>v+'%'} },
+      x:scX
+    },
+    plugins:{
+      legend:{ labels:{ color:'rgba(255,255,255,.55)', font:{family:'DM Sans',size:10}, boxWidth:10 } }
+    }
+  });
+}
+
+function toggleHabitByAttr(el) {
+  const h = el.dataset.h, w = parseInt(el.dataset.w), d = parseInt(el.dataset.d);
+  habitData[hKey(h,w,d)] = !habitData[hKey(h,w,d)];
+  saveData(); renderHabits(); renderDashHabits();
+}
+function toggleHabit(h, week, d) { habitData[hKey(h,week,d)] = !habitData[hKey(h,week,d)]; saveData(); renderHabits(); renderDashHabits(); }
+
+function setMood(i, val) {
+  const opt = moodOptions.find(o => o.e+' '+o.l === val);
+  if (!opt) return;
+  moodData[i].emosi = opt.e + ' ' + opt.l;
+  moodData[i].mood  = opt.s;
+  saveData();
+  if (currentView === 'habits') renderHabits();
+  renderDashMood();
+  if (currentView === 'dashboard') {
+    const moodScores = moodData.map(m => m.mood);
+    mkChart('chartMood','line',{
+      labels: moodData.map(m => m.day),
+      datasets:[{ label:'Mood', data:moodScores, borderColor:'#7c6aff',
+        backgroundColor:'rgba(124,106,255,.1)', fill:true, tension:.4,
+        pointBackgroundColor: moodScores.map(s => s===0 ? 'rgba(255,255,255,.2)' : '#7c6aff'),
+        pointRadius:4 }]
+    },{scales:{y:{min:0,max:10,...scY},x:scX}});
+  }
+  showToast(`😊 Mood ${moodData[i].day} → ${opt.e} ${opt.l}`);
+}
+
+/* ════════════════════════════════════════
+   TIME
+════════════════════════════════════════ */
+const catColors = { Fokus:'#7c6aff', Admin:'#ffd56a', Kesehatan:'#6affd4', 'Self-dev':'#ff6a9e', Personal:'#6aaeff' };
+
+function toggleAddTime() { document.getElementById('addTimeForm').classList.toggle('open'); }
+
+function addTimeLog() {
+  const act = document.getElementById('newTimeAct').value.trim();
+  if (!act) { showToast('⚠️ Nama aktivitas wajib!'); return; }
+  const start = document.getElementById('newTimeStart').value;
+  const end = document.getElementById('newTimeEnd').value;
+  const [sh,sm] = start.split(':').map(Number);
+  const [eh,em] = end.split(':').map(Number);
+  const hours = Math.round(((eh*60+em)-(sh*60+sm))/60*10)/10;
+  timeLogs.push({
+    id: Date.now(),
+    date: new Date().toISOString().split('T')[0],
+    act, cat: document.getElementById('newTimeCat').value,
+    start, end, hours: hours>0?hours:0,
+    note: document.getElementById('newTimeNote').value
+  });
+  document.getElementById('newTimeAct').value = '';
+  document.getElementById('newTimeNote').value = '';
+  document.getElementById('addTimeForm').classList.remove('open');
+  saveData(); renderTimeLogs(); showToast('✅ Waktu berhasil dilog!');
+}
+
+function deleteTimeLog(id) {
+  if (!confirm('Hapus log ini?')) return;
+  timeLogs = timeLogs.filter(l=>l.id!==id);
+  saveData(); renderTimeLogs(); showToast('🗑️ Log dihapus');
+}
+
+function renderTimeLogs() {
+  const fCat = document.getElementById('filterTimeCat')?.value||'';
+  let logs = timeLogs.filter(l=>!fCat||l.cat===fCat);
+  const total = logs.reduce((s,l)=>s+l.hours,0);
+  const longest = logs.reduce((m,l)=>l.hours>m?l.hours:m,0);
+  const focusHrs = logs.filter(l=>l.cat==='Fokus').reduce((s,l)=>s+l.hours,0);
+
+  const el = id => document.getElementById(id);
+  if(el('timeTotal')) el('timeTotal').textContent = total;
+  if(el('timeSessions')) el('timeSessions').textContent = logs.length;
+  if(el('timeLongest')) el('timeLongest').textContent = longest;
+  if(el('timeFocus')) el('timeFocus').textContent = total>0?Math.round(focusHrs/total*100)+'%':'0%';
+  if(el('timeCount')) el('timeCount').textContent = logs.length+' sesi';
+
+  const tll = el('timeLogList');
+  if (tll) tll.innerHTML = !logs.length
+    ? `<div class="empty-state"><div class="big">⏱️</div>Belum ada log waktu. Klik "+ Log Waktu" untuk mulai.</div>`
+    : logs.map(l=>`
+    <div class="time-row">
+      <div class="time-dot" style="background:${catColors[l.cat]||'#7c6aff'}"></div>
+      <div class="time-dur">${l.hours}j</div>
+      <div style="flex:1">
+        <div style="font-weight:500;font-size:13px">${l.act}</div>
+        <div style="font-size:11px;color:var(--text3)">${l.start}–${l.end} · ${l.cat}${l.note&&l.note!==''?' · '+l.note:''}</div>
+      </div>
+      <button class="btn btn-danger btn-icon" onclick="deleteTimeLog(${l.id})">✕</button>
+    </div>`).join('');
+
+  const catMap = {};
+  logs.forEach(l=>{ catMap[l.cat]=(catMap[l.cat]||0)+l.hours; });
+  if (Object.keys(catMap).length) {
+    mkChart('chartTimeCat','doughnut',{labels:Object.keys(catMap),datasets:[{data:Object.values(catMap),backgroundColor:Object.keys(catMap).map(k=>catColors[k]||'#7c6aff'),borderWidth:0}]});
+  } else emptyChart('chartTimeCat');
+
+  if (logs.length) {
+    mkChart('chartTimeline','bar',{labels:logs.map(l=>l.act.substring(0,12)),datasets:[{label:'Jam',data:logs.map(l=>l.hours),backgroundColor:logs.map(l=>catColors[l.cat]||'#7c6aff'),borderRadius:5}]},{scales:scNG});
+  } else emptyChart('chartTimeline');
+}
+
+/* ════════════════════════════════════════
+   PROJECTS
+════════════════════════════════════════ */
+function toggleAddProject() { document.getElementById('addProjectForm').classList.toggle('open'); }
+
+function addProject() {
+  const name = document.getElementById('newProjName').value.trim();
+  if (!name) { showToast('⚠️ Nama proyek wajib!'); return; }
+  projects.push({
+    id: Date.now(), name,
+    cat: document.getElementById('newProjCat').value,
+    deadline: document.getElementById('newProjDeadline').value||'',
+    status: '⏳ Belum', pct: 0,
+    subtasks: document.getElementById('newProjSubtasks').value, notes: ''
+  });
+  document.getElementById('newProjName').value = '';
+  document.getElementById('newProjSubtasks').value = '';
+  document.getElementById('addProjectForm').classList.remove('open');
+  saveData(); renderProjects(); showToast('✅ Proyek ditambahkan!');
+}
+
+function deleteProject(id) {
+  if (!confirm('Hapus proyek ini?')) return;
+  projects = projects.filter(p=>p.id!==id);
+  saveData(); renderProjects(); showToast('🗑️ Proyek dihapus');
+}
+
+function updateProjPct(id, val) {
+  const p = projects.find(x=>x.id===id); if (!p) return;
+  p.pct = parseInt(val);
+  const pctEl = document.getElementById('pct-'+id);
+  const barEl = document.getElementById('bar-'+id);
+  if (pctEl) pctEl.textContent = val+'%';
+  if (barEl) barEl.style.width = val+'%';
+  saveData();
+}
+
+function updateProjStatus(id, val) {
+  const p = projects.find(x=>x.id===id); if (!p) return;
+  p.status = val; saveData(); renderProjects();
+}
+
+function renderProjects() {
+  const fSt = document.getElementById('filterProjectStatus')?.value||'';
+  let projs = fSt ? projects.filter(p=>p.status===fSt) : projects;
+  const active = projects.filter(p=>p.status==='🔄 Berjalan').length;
+  const avgPct = projects.length ? Math.round(projects.reduce((s,p)=>s+p.pct,0)/projects.length) : 0;
+  const el = id => document.getElementById(id);
+  if(el('projTotal')) el('projTotal').textContent = projects.length;
+  if(el('projActive')) el('projActive').textContent = active;
+  if(el('projAvg')) el('projAvg').textContent = avgPct+'%';
+
+  const sC = {'🔄 Berjalan':'var(--accent)','⏳ Belum':'var(--text3)','✅ Selesai':'var(--green)','🚨 Terlambat':'var(--red)'};
+  const pl = el('projectList'); if (!pl) return;
+  if (!projs.length) {
+    pl.innerHTML = '<div class="empty-state"><div class="big">📁</div>Belum ada proyek. Klik &quot;+ Tambah Proyek&quot; untuk mulai.</div>';
+  } else {
+    let pHtml = '';
+    const statuses = ['⏳ Belum','🔄 Berjalan','✅ Selesai','🚨 Terlambat'];
+    projs.forEach(function(p) {
+      let opts = '';
+      statuses.forEach(function(s) {
+        opts += '<option' + (p.status === s ? ' selected' : '') + '>' + s + '</option>';
+      });
+      pHtml += '<div class="project-card">';
+      pHtml += '<div class="project-header"><div class="project-name">' + p.name + '</div><div class="project-pct" id="pct-' + p.id + '">' + p.pct + '%</div></div>';
+      pHtml += '<div class="project-meta">';
+      pHtml += '<span class="cat-badge">' + p.cat + '</span>';
+      pHtml += '<span class="status-badge" style="font-size:10px;background:rgba(124,106,255,.1);color:' + (sC[p.status]||'var(--text2)') + '">' + p.status + '</span>';
+      if (p.deadline) pHtml += '<span style="font-size:11px;color:var(--text3)">📅 ' + p.deadline + '</span>';
+      pHtml += '</div>';
+      pHtml += '<div style="display:flex;align-items:center;gap:8px;margin-top:6px">';
+      pHtml += '<div class="progress-bar-wrap" style="flex:1;margin-top:0"><div class="progress-bar-fill" id="bar-' + p.id + '" style="width:' + p.pct + '%"></div></div>';
+      pHtml += '<input type="range" min="0" max="100" value="' + p.pct + '" oninput="updateProjPct(' + p.id + ',this.value)" style="width:70px;accent-color:var(--accent)">';
+      pHtml += '</div>';
+      if (p.subtasks) pHtml += '<div class="project-subtasks" style="margin-top:6px">📌 ' + p.subtasks + '</div>';
+      pHtml += '<div style="margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">';
+      pHtml += '<select class="inline-select" style="background:var(--card);flex:1" onchange="updateProjStatus(' + p.id + ',this.value)">' + opts + '</select>';
+      pHtml += '<button class="btn btn-danger btn-sm btn-icon" onclick="deleteProject(' + p.id + ')" style="white-space:nowrap">✕ Hapus</button>';
+      pHtml += '</div></div>';
+    });
+    pl.innerHTML = pHtml;
+  }
+
+  if (projects.length) {
+    mkChart('chartProjectBar','bar',{labels:projects.map(p=>p.name.substring(0,14)),datasets:[{label:'Progress %',data:projects.map(p=>p.pct),backgroundColor:projects.map(p=>p.pct>=70?'rgba(74,222,128,.7)':p.pct>=40?'rgba(124,106,255,.7)':'rgba(251,191,36,.7)'),borderRadius:5}]},{indexAxis:'y',scales:{x:{max:100,...scY,ticks:{...scY.ticks,callback:v=>v+'%'}},y:scX}});
+  } else emptyChart('chartProjectBar');
+}
+
+/* ════════════════════════════════════════
+   FINANCE
+════════════════════════════════════════ */
+function toggleAddFin() { document.getElementById('addFinForm').classList.toggle('open'); }
+
+function addFinance() {
+  const desc = document.getElementById('newFinDesc').value.trim();
+  const amt = parseFloat(document.getElementById('newFinAmount').value);
+  if (!desc || !amt || amt <= 0) { showToast('⚠️ Deskripsi & nominal wajib!'); return; }
+  finances.push({
+    id: Date.now(),
+    date: new Date().toISOString().split('T')[0],
+    type: document.getElementById('newFinType').value,
+    desc, amount: amt,
+    cat: document.getElementById('newFinCat').value,
+    notes: document.getElementById('newFinNote').value
+  });
+  document.getElementById('newFinDesc').value = '';
+  document.getElementById('newFinAmount').value = '';
+  document.getElementById('newFinNote').value = '';
+  document.getElementById('addFinForm').classList.remove('open');
+  saveData(); renderFinance(); showToast('✅ Transaksi dicatat!');
+}
+
+function deleteFinance(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  finances = finances.filter(f=>f.id!==id);
+  saveData(); renderFinance(); showToast('🗑️ Transaksi dihapus');
+}
+
+function renderFinance() {
+  const fType = document.getElementById('filterFinType')?.value||'';
+  const fCat = document.getElementById('filterFinCat')?.value||'';
+  let fins = finances.filter(f=>(!fType||f.type===fType)&&(!fCat||f.cat===fCat));
+
+  const totalIn = finances.filter(f=>f.type==='Pemasukan').reduce((s,f)=>s+f.amount,0);
+  const totalOut = finances.filter(f=>f.type==='Pengeluaran').reduce((s,f)=>s+f.amount,0);
+  const saldo = totalIn - totalOut;
+  const saveRate = totalIn>0 ? Math.round(saldo/totalIn*100) : 0;
+
+  const el = id => document.getElementById(id);
+  if(el('finIn')) el('finIn').textContent = formatRp(totalIn);
+  if(el('finOut')) el('finOut').textContent = formatRp(totalOut);
+  if(el('finSaldo')) el('finSaldo').textContent = formatRp(saldo);
+  if(el('finSaveRate')) el('finSaveRate').textContent = saveRate+'%';
+
+  const fl = el('financeList');
+  if (fl) fl.innerHTML = !fins.length
+    ? `<div class="empty-state"><div class="big">💸</div>Belum ada transaksi. Klik "+ Catat Transaksi" untuk mulai.</div>`
+    : fins.map(f=>`
+    <div class="finance-row">
+      <div style="flex:1">
+        <div style="font-weight:500;font-size:13px">${f.desc}</div>
+        <div style="font-size:10px;color:var(--text3)">${f.date}${f.notes?' · '+f.notes:''}</div>
+      </div>
+      <span class="fin-cat">${f.cat}</span>
+      <span class="${f.type==='Pemasukan'?'fin-type-in':'fin-type-out'}" style="margin:0 6px">${f.type==='Pemasukan'?'↑ In':'↓ Out'}</span>
+      <span class="${f.type==='Pemasukan'?'fin-amount-in':'fin-amount-out'}">${formatRp(f.amount)}</span>
+      <button class="btn btn-danger btn-icon" onclick="deleteFinance(${f.id})" style="margin-left:6px">✕</button>
+    </div>`).join('');
+
+  const outCat = {};
+  finances.filter(f=>f.type==='Pengeluaran').forEach(f=>{ outCat[f.cat]=(outCat[f.cat]||0)+f.amount; });
+  if (Object.keys(outCat).length) {
+    mkChart('chartFinCat','pie',{labels:Object.keys(outCat),datasets:[{data:Object.values(outCat),backgroundColor:['#7c6aff','#ff6a9e','#ffd56a','#6affd4','#6aaeff','#f87171','#a78bfa','#34d399'],borderWidth:0}]});
+  } else emptyChart('chartFinCat');
+
+  const allCats = ['Gaji','Freelance','Bisnis','Kebutuhan','Transport','Makan','Hiburan','Kesehatan'];
+  mkChart('chartFinTrend','bar',{labels:allCats,datasets:[{label:'Pemasukan',data:allCats.map(c=>finances.filter(f=>f.type==='Pemasukan'&&f.cat===c).reduce((s,f)=>s+f.amount,0)),backgroundColor:'rgba(74,222,128,.7)',borderRadius:5,stack:'s'},{label:'Pengeluaran',data:allCats.map(c=>finances.filter(f=>f.type==='Pengeluaran'&&f.cat===c).reduce((s,f)=>s+f.amount,0)),backgroundColor:'rgba(248,113,113,.7)',borderRadius:5,stack:'s'}]},{scales:{x:scX,y:{...scY,ticks:{...scY.ticks,callback:v=>v>=1e6?'Rp'+(v/1e6).toFixed(1)+'jt':v>=1e3?'Rp'+(v/1e3).toFixed(0)+'rb':'Rp'+v}}}});
+}
+
+/* ════════════════════════════════════════
+   TAGS SYSTEM
+════════════════════════════════════════ */
+function handleTagInput(e, key) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const input = e.target;
+    const val = input.value.trim().replace(/^#/, '').replace(/[, ]+/g,'');
+    if (!val) return;
+    if (!pendingTags[key]) pendingTags[key] = [];
+    if (!pendingTags[key].includes(val)) {
+      pendingTags[key].push(val);
+      renderPendingTags(key);
+    }
+    input.value = '';
+  }
+}
+
+function renderPendingTags(key) {
+  const listId = key === 'newTask' ? 'newTaskTagList' : 'qcTaskTagList';
+  const el = document.getElementById(listId);
+  if (!el) return;
+  el.innerHTML = (pendingTags[key] || []).map(t =>
+    `<span class="tag-badge">#${t}<span class="tag-x" onclick="removeTag('${key}','${t}')">✕</span></span>`
+  ).join('');
+}
+
+function removeTag(key, tag) {
+  pendingTags[key] = (pendingTags[key] || []).filter(t => t !== tag);
+  renderPendingTags(key);
+}
+
+function getAllTags() {
+  const all = new Set();
+  tasks.forEach(t => (t.tags || []).forEach(tg => all.add(tg)));
+  return [...all].sort();
+}
+
+function setTagFilter(tag) {
+  activeTagFilter = activeTagFilter === tag ? null : tag;
+  renderTasks();
+}
+
+function renderTagFilterRow() {
+  const el = document.getElementById('tagFilterRow');
+  if (!el) return;
+  const tags = getAllTags();
+  if (!tags.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<span style="font-size:11px;color:var(--text3);margin-right:4px;line-height:26px">🏷️</span>' +
+    tags.map(t => `<span class="tag-filter-chip ${activeTagFilter===t?'active':''}" onclick="setTagFilter('${t}')">#${t}</span>`).join('');
+}
+
+/* ════════════════════════════════════════
+   KANBAN BOARD
+════════════════════════════════════════ */
+let dragId = null;
+
+function switchTaskView(v) {
+  currentTaskView = v;
+  document.getElementById('taskTableView').style.display = v === 'table' ? '' : 'none';
+  document.getElementById('taskKanbanView').style.display = v === 'kanban' ? '' : 'none';
+  document.getElementById('btnTableView').classList.toggle('active', v === 'table');
+  document.getElementById('btnKanbanView').classList.toggle('active', v === 'kanban');
+  renderTasks();
+}
+
+function renderTaskCharts() {
+  const cats = ['Pekerjaan','Kesehatan','Self-dev','Personal','Lainnya'];
+  const catTotal = cats.map(c=>tasks.filter(t=>t.cat===c).length);
+  if (catTotal.some(v=>v>0)) {
+    mkChart('chartTaskCat2','bar',{labels:cats,datasets:[{label:'Total',data:catTotal,backgroundColor:'rgba(124,106,255,.5)',borderRadius:4},{label:'Sudah',data:cats.map(c=>tasks.filter(t=>t.cat===c&&t.status==='✅ Sudah').length),backgroundColor:'rgba(74,222,128,.7)',borderRadius:4}]},{scales:scNG});
+  } else emptyChart('chartTaskCat2');
+  const d=tasks.filter(t=>t.status==='✅ Sudah').length;
+  const p=tasks.filter(t=>t.status==='🔄 Proses').length;
+  const w=tasks.filter(t=>t.status==='⏳ Belum').length;
+  if (d+p+w>0) {
+    mkChart('chartTaskProgress','doughnut',{labels:['Sudah','Proses','Belum'],datasets:[{data:[d,p,w],backgroundColor:['#4ade80','#7c6aff','#374151'],borderWidth:0,hoverOffset:4}]});
+  } else emptyChart('chartTaskProgress');
+}
+
+function renderKanban(filtered) {
+  const board = document.getElementById('kanbanBoard');
+  if (!board) return;
+  const cols = [
+    { key:'⏳ Belum', label:'⏳ Belum', cls:'k-belum' },
+    { key:'🔄 Proses', label:'🔄 Proses', cls:'k-proses' },
+    { key:'✅ Sudah', label:'✅ Selesai', cls:'k-selesai' }
+  ];
+  const pM = {'🔴 Tinggi':'p-high','🟡 Sedang':'p-med','🟢 Rendah':'p-low'};
+  board.innerHTML = cols.map(col => {
+    const colTasks = filtered.filter(t => t.status === col.key);
+    const cards = colTasks.length ? colTasks.map(t => `
+      <div class="kanban-card" draggable="true"
+        ondragstart="kDragStart(event,${t.id})"
+        ondragend="kDragEnd(event)">
+        <div class="kanban-card-name">${t.name}</div>
+        <div class="kanban-card-meta">
+          <span class="priority-badge ${pM[t.priority]||'p-med'}" style="font-size:10px;padding:2px 6px">${t.priority}</span>
+          <span class="cat-badge" style="font-size:10px;padding:2px 6px">${t.cat}</span>
+          ${t.deadline?`<span style="font-size:10px;color:var(--text3)">📅 ${t.deadline}</span>`:''}
+        </div>
+        ${t.tags&&t.tags.length?`<div class="kanban-card-tags">${t.tags.map(tg=>`<span class="tag-badge">#${tg}</span>`).join('')}</div>`:''}
+        <button onclick="deleteTask(${t.id})" style="position:absolute;top:6px;right:6px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;opacity:0;transition:opacity .15s" class="k-del">✕</button>
+      </div>`).join('')
+      : `<div style="text-align:center;color:var(--text3);font-size:12px;padding:20px 0">Kosong</div>`;
+    return `
+    <div class="kanban-col ${col.cls}"
+      ondragover="kDragOver(event,this)"
+      ondragleave="kDragLeave(event,this)"
+      ondrop="kDrop(event,'${col.key}')">
+      <div class="kanban-col-header">
+        <div class="kanban-col-title">${col.label}</div>
+        <span class="kanban-col-count">${colTasks.length}</span>
+      </div>
+      <div class="kanban-drop-zone">${cards}</div>
+    </div>`;
+  }).join('');
+
+  // Show delete btn on hover via CSS injection (simpler than event listeners)
+  board.querySelectorAll('.kanban-card').forEach(c => {
+    c.addEventListener('mouseenter', () => { const b = c.querySelector('.k-del'); if(b) b.style.opacity='1'; });
+    c.addEventListener('mouseleave', () => { const b = c.querySelector('.k-del'); if(b) b.style.opacity='0'; });
+  });
+}
+
+function kDragStart(e, id) {
+  dragId = id;
+  setTimeout(() => e.target.classList.add('dragging'), 0);
+  e.dataTransfer.effectAllowed = 'move';
+}
+function kDragEnd(e) {
+  e.target.classList.remove('dragging');
+  document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
+  document.querySelectorAll('.kanban-drop-zone').forEach(z => z.classList.remove('active'));
+}
+function kDragOver(e, col) {
+  e.preventDefault();
+  col.classList.add('drag-over');
+  col.querySelector('.kanban-drop-zone')?.classList.add('active');
+}
+function kDragLeave(e, col) {
+  if (!col.contains(e.relatedTarget)) {
+    col.classList.remove('drag-over');
+    col.querySelector('.kanban-drop-zone')?.classList.remove('active');
+  }
+}
+function kDrop(e, newStatus) {
+  e.preventDefault();
+  if (!dragId) return;
+  const t = tasks.find(x => x.id === dragId);
+  if (t) { t.status = newStatus; saveData(); renderTasks(); }
+  dragId = null;
+}
+
+/* ════════════════════════════════════════
+   QUICK CAPTURE
+════════════════════════════════════════ */
+let qcCurrentType = 'task';
+
+function toggleQC() {
+  const panel = document.getElementById('qcPanel');
+  const overlay = document.getElementById('qcOverlay');
+  const fab = document.getElementById('qcFab');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) { closeQC(); } else {
+    panel.classList.add('open');
+    overlay.classList.add('open');
+    fab.classList.add('open');
+    document.getElementById('qcTaskName')?.focus();
+  }
+}
+
+function closeQC() {
+  document.getElementById('qcPanel').classList.remove('open');
+  document.getElementById('qcOverlay').classList.remove('open');
+  document.getElementById('qcFab').classList.remove('open');
+}
+
+function setQCType(type) {
+  qcCurrentType = type;
+  ['task','finance','time'].forEach(t => {
+    document.getElementById('qct-'+t).classList.toggle('active', t === type);
+    document.getElementById('qcFields'+t.charAt(0).toUpperCase()+t.slice(1)).style.display = t === type ? 'flex' : 'none';
+  });
+}
+
+function qcSaveTask() {
+  const name = document.getElementById('qcTaskName').value.trim();
+  if (!name) { showToast('⚠️ Nama task wajib!'); return; }
+  tasks.push({
+    id: Date.now(), name,
+    cat: document.getElementById('qcTaskCat').value || 'Lainnya',
+    priority: document.getElementById('qcTaskPri').value || '🟡 Sedang',
+    deadline: '', status: '⏳ Belum', hours: 0,
+    tags: [...(pendingTags.qcTask || [])]
+  });
+  document.getElementById('qcTaskName').value = '';
+  pendingTags.qcTask = [];
+  renderPendingTags('qcTask');
+  saveData();
+  if (currentView === 'tasks') renderTasks();
+  showToast('✅ Task ditambahkan!');
+  closeQC();
+}
+
+function qcSaveFinance() {
+  const desc = document.getElementById('qcFinDesc').value.trim();
+  const amt = parseFloat(document.getElementById('qcFinAmount').value);
+  if (!desc || !amt || amt <= 0) { showToast('⚠️ Deskripsi & nominal wajib!'); return; }
+  finances.push({
+    id: Date.now(), date: new Date().toISOString().split('T')[0],
+    type: document.getElementById('qcFinType').value,
+    desc, amount: amt,
+    cat: document.getElementById('qcFinCat').value, notes: ''
+  });
+  document.getElementById('qcFinDesc').value = '';
+  document.getElementById('qcFinAmount').value = '';
+  saveData();
+  if (currentView === 'finance') renderFinance();
+  showToast('✅ Transaksi dicatat!');
+  closeQC();
+}
+
+function qcSaveTime() {
+  const act = document.getElementById('qcTimeAct').value.trim();
+  if (!act) { showToast('⚠️ Nama aktivitas wajib!'); return; }
+  const start = document.getElementById('qcTimeStart').value;
+  const end = document.getElementById('qcTimeEnd').value;
+  const [sh,sm] = start.split(':').map(Number);
+  const [eh,em] = end.split(':').map(Number);
+  const hours = Math.max(0, Math.round(((eh*60+em)-(sh*60+sm))/60*10)/10);
+  timeLogs.push({
+    id: Date.now(), date: new Date().toISOString().split('T')[0],
+    act, cat: document.getElementById('qcTimeCat').value,
+    start, end, hours, note: ''
+  });
+  document.getElementById('qcTimeAct').value = '';
+  saveData();
+  if (currentView === 'time') renderTimeLogs();
+  showToast('✅ Waktu dilog!');
+  closeQC();
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+loadData();
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+window.addEventListener('resize', () => {
+  Object.values(charts).forEach(c => { try { c.resize(); } catch(e){} });
+});
+renderDashboard();
+</script>
+</body>
+</html>
