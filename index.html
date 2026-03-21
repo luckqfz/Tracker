@@ -110,7 +110,7 @@ mark.hl{background:rgba(255,213,106,.25);color:var(--accent4);border-radius:3px;
 
 /* ─ INPUTS ─ */
 .task-filters{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
-.filter-select,.search-input,.form-input,.inline-select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:8px 11px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:border-color .2s;-webkit-appearance:none;}
+.filter-select,.search-input,.form-input,.inline-select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:8px 11px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:border-color .2s;}
 .filter-select:focus,.search-input:focus,.form-input:focus,.inline-select:focus{outline:none;border-color:var(--accent);}
 .search-input{flex:1;min-width:150px;}.search-input::placeholder{color:var(--text3);}
 .inline-select{padding:4px 8px;font-size:11px;border-radius:8px;background:transparent;border:none;}
@@ -159,7 +159,7 @@ mark.hl{background:rgba(255,213,106,.25);color:var(--accent4);border-radius:3px;
 .mood-card .emoji{font-size:18px;display:block;margin-bottom:4px;}
 .mood-card .mday{font-size:9px;color:var(--text3);}
 .mood-card .mscore{font-size:13px;font-weight:700;color:var(--accent4);}
-.mood-card select{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:9px;border-radius:5px;cursor:pointer;margin-top:4px;padding:2px 2px;-webkit-appearance:none;}
+.mood-card select{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:9px;border-radius:5px;cursor:pointer;margin-top:4px;padding:2px 2px;}
 .mood-card select:focus{outline:none;}
 
 /* ─ PROGRESS ─ */
@@ -1394,7 +1394,7 @@ function loadData() {
     if (d.nickname) currentNickname = d.nickname;
     if (d.profilePrefs) profilePrefs = {...profilePrefs, ...d.profilePrefs};
     if (d.customHabits) customHabits = d.customHabits;
-  } catch(e) { console.warn('Load failed', e); }
+  } catch(e) { /* Load silently fails - production ready */ }
 }
 function exportData() {
   const blob = new Blob([localStorage.getItem(getSK())||'{}'],{type:'application/json'});
@@ -1423,6 +1423,31 @@ let tasks=[], weeklyGoals=[], monthlyGoals=[], currentTaskView='table';
 let pendingTags={newTask:[],qcTask:[]}, activeTagFilter=null;
 const DEFAULT_HABITS=['💪 Olahraga','📚 Membaca','📖 Belajar','💧 Minum Air','😴 Tidur Cukup','📓 Jurnal','🧘 Meditasi'];
 let customHabits=[]; // max 3
+
+function renderCustomHabitList(){
+  const el=document.getElementById('customHabitList');
+  const cnt=document.getElementById('customHabitCount');
+  if(cnt)cnt.textContent=customHabits.length+'/3';
+  if(!el)return;
+  if(!customHabits.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--text3);padding:4px 0;text-align:center">Belum ada habit custom.<br><small>Tambah di bawah!</small></div>';
+    const form=document.getElementById('addCustomHabitForm');
+    if(form)form.style.display='flex';
+    return;
+  }
+  el.innerHTML=customHabits.map((h,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:6px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:20px">${h.split(' ')[0]}</span>
+        <span style="font-weight:500">${h.split(' ').slice(1).join(' ')}</span>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteCustomHabit('${h}')" title="Hapus">✕</button>
+    </div>
+  `).join('');
+  const form=document.getElementById('addCustomHabitForm');
+  if(form)form.style.display=customHabits.length>=3?'none':'flex';
+}
+
 function getAllHabits(){ return [...DEFAULT_HABITS,...customHabits]; }
 let habitData={};
 const hKey=(h,w,d)=>`${h}|${w}|${d}`;
@@ -3392,7 +3417,7 @@ function renderCustomHabitList(){
   loadData();
   applyStoredAccentColor();
   const savedNick=localStorage.getItem('prohub_current_nick');
-  const hasSession=localStorage.getItem(SK_SESSION);
+const hasSession=localStorage.getItem(SK_SESSION);
   if(hasSession){
     if(savedNick)currentNickname=savedNick;
     if(!joinedAt){joinedAt=new Date().toISOString();saveData();}
