@@ -540,6 +540,8 @@ input[type="color"].color-native{width:32px;height:32px;border:none;border-radiu
 /* ════ FIX: Timer button tidak tertutup qc-fab di desktop ════ */
 @media(min-width:769px){#view-time{padding-bottom:100px;}}
 #timerSetup .btn-primary{position:relative;z-index:10;}
+/* Timer grid 1 kolom di mobile */
+@media(max-width:768px){.timer-setup-grid{grid-template-columns:1fr !important;}}
 </style>
 <body>
 
@@ -910,7 +912,7 @@ input[type="color"].color-native{width:32px;height:32px;border:none;border-radiu
 
     <!-- Setup -->
     <div id="timerSetup">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px" class="timer-setup-grid">
         <!-- Fokus -->
         <div style="background:rgba(124,106,255,.08);border:1px solid rgba(124,106,255,.2);border-radius:var(--radius-sm);padding:14px">
           <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">🎯 Fokus</div>
@@ -2983,7 +2985,8 @@ function buildShareCanvas(){
   Y+=20;
 
   // Habit bars
-  const barTW=W-PAD*2-52;
+  const pctW=36; // lebar area angka persen di kanan
+  const barTW=W-PAD*2-158-pctW-8; // bar mulai dari x=PAD+158, sisakan pctW di kanan
   habitPcts.forEach(h=>{
     const col=h.pct>=70?'#4ade80':h.pct>=40?'#fbbf24':'#f87171';
     ctx.font='14px sans-serif';ctx.fillStyle='rgba(240,240,255,.65)';ctx.textAlign='left';ctx.textBaseline='middle';
@@ -2999,10 +3002,12 @@ function buildShareCanvas(){
       ctx.fillText('✦',nameX+nameW+5,Y+8);
       ctx.font='13px DM Sans,sans-serif';
     }
-    const bx=PAD+158,by=Y+4,bh=5;
+    // Bar track (tidak overlap ke area persen)
+    const bx=PAD+158, by=Y+5, bh=5;
     rr(bx,by,barTW,bh,3);ctx.fillStyle='rgba(255,255,255,.06)';ctx.fill();
-    if(h.pct>0){rr(bx,by,barTW*h.pct/100,bh,3);ctx.fillStyle=col;ctx.fill();}
-    ctx.font='700 12px Syne,sans-serif';ctx.fillStyle=col;ctx.textAlign='right';
+    if(h.pct>0){rr(bx,by,Math.max(3,barTW*h.pct/100),bh,3);ctx.fillStyle=col;ctx.fill();}
+    // Angka persen di paling kanan, tidak tertutup bar
+    ctx.font='700 11px Syne,sans-serif';ctx.fillStyle=col;ctx.textAlign='right';ctx.textBaseline='middle';
     ctx.fillText(h.pct+'%',W-PAD,Y+8);
     Y+=26;
   });
